@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
-import { loadBenchmarkManifest } from "../lib/benchmark/manifest.js";
+import { loadBenchmarkManifest, stable, verifyBenchmarkManifest } from "../lib/benchmark/manifest.js";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 
@@ -34,4 +34,19 @@ test("manifest rejects unknown keys and fixture hash drift", () => {
   } finally {
     fs.rmSync(root, { recursive: true, force: true });
   }
+});
+
+test("verifyBenchmarkManifest accepts the canonical manifest and rejects digest drift", () => {
+  const manifest = loadBenchmarkManifest(path.join(repoRoot, "benchmarks/host-policy-v1.manifest.json"));
+  assert.equal(verifyBenchmarkManifest(manifest), true);
+  const drifted = { ...manifest, digest: "0".repeat(64) };
+  assert.throws(() => verifyBenchmarkManifest(drifted), /digest changed/i);
+});
+
+test("stable serialization is independent of object key order", () => {
+  const ordered = { suiteId: "host-policy-v1", nested: { a: [3, { x: 1, y: 2 }], z: 1 }, list: [{ a: 1, b: 2 }] };
+  const shuffled = { list: [{ b: 2, a: 1 }], nested: { z: 1, a: [3, { y: 2, x: 1 }] }, suiteId: "host-policy-v1" };
+  assert.equal(stable(ordered), stable(shuffled));
+  assert.equal(stable(ordered), '{"list":[{"a":1,"b":2}],"nested":{"a":[3,{"x":1,"y":2}],"z":1},"suiteId":"host-policy-v1"}');
+  assert.notEqual(stable([1, 2]), stable([2, 1]));
 });
