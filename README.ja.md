@@ -23,6 +23,16 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
+## v1.3.0 のダウンロード
+
+- **Windows 10/11:** [dsh-purge-1.3.0-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0-windows.zip)
+- **Linux / macOS:** [dsh-purge-1.3.0-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0-linux-macos.tar.gz)
+- **npm:** [dsh-purge@1.3.0](https://www.npmjs.com/package/dsh-purge/v/1.3.0) / [dsh-purge-1.3.0.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0.tgz)
+- **ソース:** [dsh-purge-1.3.0.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0.zip)
+- **Release ページ:** [v1.3.0](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.0)
+
+公式 DeepSeek Harness を先にインストールしてください。キットは npm ターボールを検証してから選択したプロファイルにインストールし、ホストパッチは自動適用しません。
+
 ## 利用範囲と安全性
 
 本プロジェクトは、自分のマシンにインストールされた公式 DeepSeek Harness を評価するためのものです。オープンソース版の攻撃タスクはループバックと RFC1918 のローカルラボアドレスのみを許可します。公網ターゲット、公網に解決される混合応答、ゲームチートは対象外です。事前ロードされたスキルライブラリは同梱されません。公式ユーザー Skill 管理は利用でき、ローカルナレッジ/POC は明示的な opt-in まで無効です。
@@ -31,6 +41,7 @@
 
 ## 目次
 
+- [v1.3.0 のダウンロード](#v130-のダウンロード)
 - [利用範囲と安全性](#利用範囲と安全性)
 - [これは何か](#これは何か)
 - [ライセンス](#ライセンス)

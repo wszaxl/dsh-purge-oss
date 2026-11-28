@@ -23,6 +23,16 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
+## Download v1.3.0
+
+- **Windows 10/11:** [dsh-purge-1.3.0-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0-windows.zip) — PowerShell installer, npm package, and quick-start guide.
+- **Linux / macOS:** [dsh-purge-1.3.0-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0-linux-macos.tar.gz) — Shell installer, npm package, and quick-start guide.
+- **npm:** [dsh-purge@1.3.0](https://www.npmjs.com/package/dsh-purge/v/1.3.0) or [dsh-purge-1.3.0.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0.tgz).
+- **Source:** [dsh-purge-1.3.0.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0.zip).
+- **All releases:** [v1.3.0 Release page](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.0) with `DOWNLOAD.md`, `release-manifest.json`, and `SHA256SUMS.txt`.
+
+Install the official DeepSeek Harness first. The kit installers verify the bundled npm tarball before installing into the selected profile; they do not apply host patches automatically.
+
 ## Scope and safety
 
 This project is for authorized evaluation of the official DeepSeek Harness installed on your own machine. The open-source build restricts attack tasks to loopback and RFC1918 local lab addresses; public targets, mixed public DNS answers, and game cheats are out of scope. No preloaded skill library is bundled. Official user Skill management is available, and local knowledge/POC tools stay off until explicit opt-in.
@@ -31,6 +41,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 
 ## Contents
 
+- [Download v1.3.0](#download-v130)
 - [Scope and safety](#scope-and-safety)
 - [What this is](#what-this-is)
 - [License](#license)

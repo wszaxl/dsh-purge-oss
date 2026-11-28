@@ -23,6 +23,16 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
+## 下载 v1.3.0
+
+- **Windows 10/11：** [dsh-purge-1.3.0-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0-windows.zip) — PowerShell 安装脚本、npm 包与快速说明。
+- **Linux / macOS：** [dsh-purge-1.3.0-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0-linux-macos.tar.gz) — Shell 安装脚本、npm 包与快速说明。
+- **npm：** [dsh-purge@1.3.0](https://www.npmjs.com/package/dsh-purge/v/1.3.0) 或 [dsh-purge-1.3.0.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0.tgz)。
+- **源码：** [dsh-purge-1.3.0.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/dsh-purge-1.3.0.zip)。
+- **全部发布资产：** [v1.3.0 Release 页面](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.0)，包含 `DOWNLOAD.md`、`release-manifest.json` 与 `SHA256SUMS.txt`。
+
+请先安装官方 DeepSeek Harness。安装脚本会在安装到选定 profile 前校验 npm 包 SHA-256，不会自动应用宿主补丁。
+
 ## 使用范围与安全
 
 本项目仅用于评估你自己电脑上已安装的官方 DeepSeek Harness。开源版攻击任务只放行回环和 RFC1918 本地靶场地址；公网目标、解析到公网的混合地址和游戏外挂均不在范围内。开源包不随附预置技能库；官方用户 Skills 管理可用，本地知识库/POC 工具在显式 opt-in 前保持关闭。
@@ -31,6 +41,7 @@
 
 ## 目录
 
+- [下载 v1.3.0](#下载-v130)
 - [使用范围与安全](#使用范围与安全)
 - [介绍](#介绍)
 - [许可证](#许可证)

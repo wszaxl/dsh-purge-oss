@@ -10,9 +10,20 @@ import { fileURLToPath } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const launcher = path.join(repoRoot, "scripts", "run-tests.mjs");
 const manifestScript = path.join(repoRoot, "scripts", "release-manifest.mjs");
+const builderScript = path.join(repoRoot, "scripts", "build-release-downloads.mjs");
 const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
 const zipBytes = Buffer.from("PK\x03\x04controlled workflow artifact\n");
 const githubSha = "0123456789abcdef0123456789abcdef01234567";
+const releaseTemplates = ["install.ps1", "install.sh", "README-windows.txt", "README-unix.txt", "DOWNLOAD.md"];
+const downloadAssetNames = [
+  `dsh-purge-${pkg.version}.tgz`,
+  `dsh-purge-${pkg.version}-windows.zip`,
+  `dsh-purge-${pkg.version}-linux-macos.tar.gz`,
+  `dsh-purge-${pkg.version}.zip`,
+  "release-manifest.json",
+  "DOWNLOAD.md",
+  "SHA256SUMS.txt",
+];
 
 function launcherFixture(files) {
   const root = fs.mkdtempSync(path.join(repoRoot, "test", ".launcher-fixture-"));
@@ -211,7 +222,101 @@ console.log("# skipped 0");
   }
 });
 
-function workflowFixture({ releaseExists = true, draft = false, tagExists = true, tagCommit = githubSha, remoteManifest = true, tampered = false } = {}) {
+function releaseManifestFixture(artifactName, artifactBytes, testCount = 3) {
+  return {
+    schemaVersion: 1,
+    packageVersion: pkg.version,
+    dshTarget: pkg.dshTarget,
+    dshTargets: pkg.dshTargets,
+    patchCount: 86,
+    nodeRange: pkg.engines.node,
+    artifact: { name: artifactName, sha256: createHash("sha256").update(artifactBytes).digest("hex") },
+    testCount,
+  };
+}
+
+function checksumFixture(files) {
+  return `${files.map((name) => `${createHash("sha256").update(fs.readFileSync(name)).digest("hex")} *${path.basename(name)}`).join("\n")}\n`;
+}
+
+test("release workflow fixture copies every download-kit template", () => {
+  const templates = path.join(repoRoot, "release");
+  for (const name of releaseTemplates) {
+    assert.ok(fs.existsSync(path.join(templates, name)), `release template missing: ${name}`);
+  }
+});
+
+test("download-kit builder creates complete kits with substituted versions and independently verifiable checksums", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-download-builder-"));
+  const sourceZip = path.join(root, `dsh-purge-${pkg.version}.zip`);
+  const manifest = path.join(root, "release-manifest.json");
+  const output = path.join(root, "downloads");
+  fs.writeFileSync(sourceZip, zipBytes);
+  fs.writeFileSync(manifest, `${JSON.stringify(releaseManifestFixture(path.basename(sourceZip), zipBytes), null, 2)}\n`);
+  try {
+    const result = spawnSync(process.execPath, [builderScript, output, sourceZip, manifest], { cwd: repoRoot, encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(fs.readdirSync(output).sort(), [...downloadAssetNames].sort());
+    const packagePath = path.join(output, `dsh-purge-${pkg.version}.tgz`);
+    const packageSha256 = createHash("sha256").update(fs.readFileSync(packagePath)).digest("hex");
+    for (const name of ["install.ps1", "install.sh"]) {
+      const extracted = path.join(root, name);
+      const archive = name === "install.ps1" ? path.join(output, `dsh-purge-${pkg.version}-windows.zip`) : path.join(output, `dsh-purge-${pkg.version}-linux-macos.tar.gz`);
+      if (name === "install.ps1") {
+        const zipListing = spawnSync("unzip", ["-Z1", archive], { encoding: "utf8" });
+        assert.equal(zipListing.status, 0, zipListing.stderr);
+        assert.deepEqual(zipListing.stdout.split(/\r?\n/).filter(Boolean).map((entry) => entry.replaceAll("\\", "/")).sort(), ["README.txt", "install.ps1", `dsh-purge-${pkg.version}.tgz`].sort());
+      }
+      const tool = name === "install.ps1" ? "unzip" : "tar";
+      const args = name === "install.ps1" ? ["-p", archive, `*${name}`] : ["-xOzf", path.basename(archive), `dsh-purge-${pkg.version}-linux-macos/${name}`];
+      const listed = spawnSync(tool, args, { cwd: path.dirname(archive), encoding: "utf8" });
+      assert.equal(listed.status, 0, listed.stderr);
+      fs.writeFileSync(extracted, listed.stdout);
+      const script = fs.readFileSync(extracted, "utf8");
+      assert.ok(script.includes(pkg.version), `${name} must contain the release version`);
+      assert.ok(script.includes(packageSha256), `${name} must pin the generated npm tarball checksum`);
+      assert.doesNotMatch(script, /__VERSION__|__SHA256__/, `${name} must not retain template placeholders`);
+    }
+    const sums = fs.readFileSync(path.join(output, "SHA256SUMS.txt"), "utf8");
+    const entries = sums.trim().split("\n").map((line) => {
+      const match = line.match(/^([a-f0-9]{64}) \*(.+)$/);
+      assert.ok(match, `invalid checksum line: ${line}`);
+      return { sha256: match[1], name: match[2] };
+    });
+    assert.deepEqual(entries.map((entry) => entry.name).sort(), downloadAssetNames.filter((name) => name !== "SHA256SUMS.txt").sort());
+    for (const entry of entries) {
+      assert.equal(createHash("sha256").update(fs.readFileSync(path.join(output, entry.name))).digest("hex"), entry.sha256, `checksum mismatch for ${entry.name}`);
+    }
+    assert.equal(fs.readFileSync(manifest, "utf8"), fs.readFileSync(path.join(output, "release-manifest.json"), "utf8"));
+    const downloads = fs.readFileSync(path.join(output, "DOWNLOAD.md"), "utf8");
+    assert.ok(downloads.includes(`/releases/download/v${pkg.version}/dsh-purge-${pkg.version}-windows.zip`));
+    assert.ok(downloads.includes(`/releases/download/v${pkg.version}/dsh-purge-${pkg.version}-linux-macos.tar.gz`));
+    assert.doesNotMatch(downloads, /__VERSION__|__SHA256__/);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
+  }
+});
+
+test("download-kit builder rejects a source manifest whose artifact checksum does not match", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-download-mismatch-"));
+  const sourceZip = path.join(root, `dsh-purge-${pkg.version}.zip`);
+  const manifest = path.join(root, "release-manifest.json");
+  const output = path.join(root, "downloads");
+  fs.writeFileSync(sourceZip, zipBytes);
+  const invalid = releaseManifestFixture(path.basename(sourceZip), zipBytes);
+  invalid.artifact.sha256 = "0".repeat(64);
+  fs.writeFileSync(manifest, JSON.stringify(invalid));
+  try {
+    const result = spawnSync(process.execPath, [builderScript, output, sourceZip, manifest], { cwd: repoRoot, encoding: "utf8" });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /artifact\.sha256|checksum|does not match/i);
+    assert.equal(fs.existsSync(output), false, "invalid inputs must fail before creating release assets");
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
+  }
+});
+
+function workflowFixture({ releaseExists = true, draft = false, tagExists = true, tagCommit = githubSha, remoteManifest = true, tampered = false, tamperedChecksum = false, missingAsset = null } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-workflow-"));
   const bin = path.join(root, "bin");
   const assets = path.join(root, "assets");
@@ -226,23 +331,49 @@ function workflowFixture({ releaseExists = true, draft = false, tagExists = true
   fs.copyFileSync(path.join(repoRoot, "release-notes.md"), path.join(root, "release-notes.md"));
   fs.cpSync(path.join(repoRoot, "scripts"), path.join(root, "scripts"), { recursive: true });
   fs.cpSync(path.join(repoRoot, "lib"), path.join(root, "lib"), { recursive: true });
+  const templates = path.join(repoRoot, "release");
+  if (fs.existsSync(templates)) fs.cpSync(templates, path.join(root, "release"), { recursive: true });
 
   const zipName = `dsh-purge-${pkg.version}.zip`;
   const manifestName = "release-manifest.json";
-  fs.writeFileSync(path.join(assets, zipName), zipBytes);
+  const packageFixture = path.join(root, "fixture-package.tgz");
+  const packageRoot = path.join(root, "fixture-package");
+  fs.mkdirSync(path.join(packageRoot, "package"), { recursive: true });
+  fs.writeFileSync(path.join(packageRoot, "package", "package.json"), `${JSON.stringify({ name: pkg.name, version: pkg.version })}\n`);
+  const packedFixture = spawnSync("tar", ["-czf", path.basename(packageFixture), "-C", path.basename(packageRoot), "package"], { cwd: root, encoding: "utf8" });
+  assert.equal(packedFixture.status, 0, packedFixture.stderr);
+  const npmCli = path.join(root, "npm-cli.cjs");
+  fs.writeFileSync(npmCli, `const fs = require("node:fs");
+const path = require("node:path");
+const args = process.argv.slice(2);
+if (args[0] !== "pack") process.exit(2);
+const index = args.indexOf("--pack-destination");
+if (index < 0) process.exit(2);
+const filename = "dsh-purge-" + process.env.FAKE_VERSION + ".tgz";
+fs.copyFileSync(process.env.FAKE_PACKAGE, path.join(args[index + 1], filename));
+fs.appendFileSync(process.env.FAKE_LOG, "npm pack --json --pack-destination " + args[index + 1] + "\\n");
+console.log(JSON.stringify([{ filename }]));
+`);
+
+  const remoteFiles = new Map(downloadAssetNames.map((name) => [name, name === zipName ? zipBytes : Buffer.from(`controlled ${name}\n`)]));
   if (remoteManifest) {
-    const manifest = {
-      schemaVersion: 1,
-      packageVersion: pkg.version,
-      dshTarget: pkg.dshTarget,
-      dshTargets: pkg.dshTargets,
-      patchCount: 86,
-      nodeRange: pkg.engines.node,
-      testCount: tampered ? 99 : 3,
-      artifact: { name: zipName, sha256: createHash("sha256").update(zipBytes).digest("hex") },
-    };
-    fs.writeFileSync(path.join(assets, manifestName), JSON.stringify(manifest));
+    remoteFiles.set(manifestName, Buffer.from(`${JSON.stringify(releaseManifestFixture(zipName, zipBytes, tampered ? 99 : 3), null, 2)}\n`));
+  } else {
+    remoteFiles.delete(manifestName);
   }
+  const checksummed = [...remoteFiles.keys()].filter((name) => name !== "SHA256SUMS.txt" && name !== missingAsset);
+  let sums = `${checksummed.map((name) => `${createHash("sha256").update(remoteFiles.get(name)).digest("hex")} *${name}`).join("\n")}\n`;
+  if (tamperedChecksum) sums = sums.replace(/^[a-f0-9]{64}/, "0".repeat(64));
+  remoteFiles.set("SHA256SUMS.txt", Buffer.from(sums));
+  for (const [name, bytes] of remoteFiles) {
+    if (name !== missingAsset) fs.writeFileSync(path.join(assets, name), bytes);
+  }
+
+  const shaLookup = process.platform === "win32"
+    ? spawnSync("where.exe", ["sha256sum"], { encoding: "utf8" })
+    : spawnSync("which", ["sha256sum"], { encoding: "utf8" });
+  assert.equal(shaLookup.status, 0, "sha256sum is required for release workflow verification");
+  const sha256sumCommand = shaLookup.stdout.split(/\r?\n/)[0].trim().replaceAll("\\", "/");
 
   const commands = {
     node: `#!/usr/bin/env bash
@@ -253,6 +384,18 @@ exec "$FAKE_REAL_NODE" "$@"
     npm: `#!/usr/bin/env bash
 set -euo pipefail
 printf 'npm %s\\n' "$*" >> "$FAKE_LOG"
+if [ "$1" = "pack" ]; then
+  destination=""
+  while [ "$#" -gt 0 ]; do
+    if [ "$1" = "--pack-destination" ]; then shift; destination="$1"; fi
+    shift
+  done
+  [ -n "$destination" ]
+  filename="dsh-purge-$FAKE_VERSION.tgz"
+  cp "$FAKE_PACKAGE" "$destination/$filename"
+  printf '[{"filename":"%s"}]\\n' "$filename"
+  exit 0
+fi
 output=""
 while [ "$#" -gt 0 ]; do
   if [ "$1" = "--summary-json" ]; then shift; output="$1"; fi
@@ -345,6 +488,11 @@ set -euo pipefail
 printf 'unzip %s\\n' "$*" >> "$FAKE_LOG"
 [ "$1" = "-t" ] && [ -s "$2" ]
 `,
+    sha256sum: `#!/usr/bin/env bash
+set -euo pipefail
+printf 'sha256sum %s\\n' "$*" >> "$FAKE_LOG"
+exec "$FAKE_SHA256SUM" "$@"
+`,
   };
   for (const [name, source] of Object.entries(commands)) {
     fs.writeFileSync(path.join(bin, name), source, { mode: 0o755 });
@@ -368,9 +516,13 @@ printf 'unzip %s\\n' "$*" >> "$FAKE_LOG"
       GITHUB_SHA: githubSha,
       GH_TOKEN: "controlled-test-token",
       FAKE_REAL_NODE: process.execPath.replaceAll("\\", "/"),
+      FAKE_SHA256SUM: sha256sumCommand,
       FAKE_BIN: bin,
       FAKE_LOG: log,
       FAKE_ASSETS: assets,
+      FAKE_PACKAGE: packageFixture,
+      FAKE_VERSION: pkg.version,
+      npm_execpath: npmCli,
       FAKE_RELEASE_EXISTS: releaseExists ? "1" : "0",
       FAKE_TAG_EXISTS: tagExists ? "1" : "0",
       FAKE_TAG_COMMIT: tagCommit,
@@ -389,13 +541,17 @@ function publish(host) {
   return spawnSync(bash, ["--noprofile", "--norc", "-c", script], { cwd: host.root, env: host.env, encoding: "utf8" });
 }
 
-test("an existing release with both assets is still downloaded and verified", () => {
+test("an existing release with every asset is still downloaded and verified", () => {
   const host = workflowFixture();
   try {
     const result = publish(host);
     assert.equal(result.status, 0, result.stderr);
-    assert.match(host.readLog(), /gh release download/);
-    assert.match(host.readLog(), /release-manifest\.mjs --verify/);
+    const log = host.readLog();
+    assert.match(log, /build-release-downloads\.mjs/);
+    assert.match(log, /gh release download/);
+    assert.match(log, /sha256sum -c SHA256SUMS\.txt/);
+    assert.match(log, /release-manifest\.mjs --verify/);
+    for (const name of downloadAssetNames) assert.ok(log.includes(`--pattern ${name}`), `download missing ${name}`);
     assert.equal(JSON.parse(fs.readFileSync(path.join(host.root, host.manifestName), "utf8")).testCount, 3);
   } finally {
     host.cleanup();
@@ -414,16 +570,31 @@ test("an existing release with tampered testCount fails downloaded verification"
   }
 });
 
-test("an existing public release missing an asset fails closed without uploading unverified bytes", () => {
-  const host = workflowFixture({ remoteManifest: false });
+test("an existing release with tampered downloaded checksums fails before publication", () => {
+  const host = workflowFixture({ tamperedChecksum: true });
   try {
     const result = publish(host);
     assert.notEqual(result.status, 0);
-    assert.match(`${result.stdout}\n${result.stderr}`, /public release.*missing|missing.*public release/i);
-    assert.doesNotMatch(host.readLog(), /gh release upload/);
-    assert.doesNotMatch(host.readLog(), /gh release download/);
+    assert.match(`${result.stdout}\n${result.stderr}`, /SHA256SUMS|checksum|FAILED/i);
+    assert.doesNotMatch(host.readLog(), /release-manifest\.mjs --verify/);
+    assert.doesNotMatch(host.readLog(), /gh release edit/);
   } finally {
     host.cleanup();
+  }
+});
+
+test("an existing public release missing any required asset fails closed without uploading unverified bytes", () => {
+  for (const missingAsset of downloadAssetNames) {
+    const host = workflowFixture({ missingAsset });
+    try {
+      const result = publish(host);
+      assert.notEqual(result.status, 0, `${missingAsset} must be required`);
+      assert.match(`${result.stdout}\n${result.stderr}`, /public release.*missing|missing.*public release/i);
+      assert.doesNotMatch(host.readLog(), /gh release upload/);
+      assert.doesNotMatch(host.readLog(), /gh release download/);
+    } finally {
+      host.cleanup();
+    }
   }
 });
 
@@ -436,10 +607,12 @@ test("a new release remains draft until downloaded assets verify", () => {
     const create = log.indexOf("gh release create");
     const upload = log.indexOf("gh release upload");
     const download = log.indexOf("gh release download");
+    const checksums = log.indexOf("sha256sum -c SHA256SUMS.txt");
     const verify = log.indexOf("release-manifest.mjs --verify");
     const publishDraft = log.indexOf("gh release edit");
-    assert.ok(create >= 0 && upload > create && download > upload && verify > download && publishDraft > verify, log);
+    assert.ok(create >= 0 && upload > create && download > upload && checksums > download && verify > checksums && publishDraft > verify, log);
     assert.match(log, /release create .*--draft/);
+    for (const name of downloadAssetNames) assert.ok(log.includes(`release-downloads/${name}`), `upload missing ${name}`);
     assert.match(log, /release edit .*--draft=false/);
     assert.equal(fs.readFileSync(path.join(host.assets, ".release-draft"), "utf8").trim(), "false");
   } finally {
@@ -451,12 +624,13 @@ test("an existing draft release uploads missing assets, verifies, then publishes
   const host = workflowFixture({ draft: true, remoteManifest: false });
   try {
     const result = publish(host);
-    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.status, 0, `${result.stderr}\n${host.readLog()}`);
     const log = host.readLog();
     const upload = log.indexOf("gh release upload");
+    const checksums = log.indexOf("sha256sum -c SHA256SUMS.txt");
     const verify = log.indexOf("release-manifest.mjs --verify");
     const publishDraft = log.indexOf("gh release edit");
-    assert.ok(upload >= 0 && verify > upload && publishDraft > verify, log);
+    assert.ok(upload >= 0 && checksums > upload && verify > checksums && publishDraft > verify, log);
     assert.equal(fs.readFileSync(path.join(host.assets, ".release-draft"), "utf8").trim(), "false");
   } finally {
     host.cleanup();
@@ -495,7 +669,9 @@ test("real git archive and unzip preserve the required release payload", { skip:
   const required = [
     "package.json", "README.md", "LICENSE", "NOTICE", "client.js",
     "bin/dsh-purge.js", "lib/index.js", "lib/settings.js", "lib/prompt-presets.js",
-    "lib/redteam/sqlite.js", "scripts/release-manifest.mjs",
+    "lib/redteam/sqlite.js", "scripts/release-manifest.mjs", "scripts/build-release-downloads.mjs",
+    "release/install.ps1", "release/install.sh", "release/README-windows.txt",
+    "release/README-unix.txt", "release/DOWNLOAD.md",
   ];
   const run = (args) => {
     const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
