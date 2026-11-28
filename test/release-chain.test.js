@@ -665,7 +665,7 @@ const hasUnzip = spawnSync("unzip", ["-v"], { encoding: "utf8" }).status === 0;
 test("real git archive and unzip preserve the required release payload", { skip: !hasUnzip }, () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-real-archive-"));
   const archive = path.join(root, "release.zip");
-  const prefix = "dsh-purge-v1.3.0/";
+  const prefix = `dsh-purge-v${pkg.version}/`;
   const required = [
     "package.json", "README.md", "LICENSE", "NOTICE", "client.js",
     "bin/dsh-purge.js", "lib/index.js", "lib/settings.js", "lib/prompt-presets.js",

@@ -15,17 +15,17 @@ const manifestScript = "scripts/release-manifest.mjs";
 const builderScript = "scripts/build-release-downloads.mjs";
 const releaseTemplates = ["install.ps1", "install.sh", "README-windows.txt", "README-unix.txt", "DOWNLOAD.md"];
 const downloadNames = [
-  "dsh-purge-1.3.0.tgz",
-  "dsh-purge-1.3.0-windows.zip",
-  "dsh-purge-1.3.0-linux-macos.tar.gz",
-  "dsh-purge-1.3.0.zip",
+  "dsh-purge-1.3.1.tgz",
+  "dsh-purge-1.3.1-windows.zip",
+  "dsh-purge-1.3.1-linux-macos.tar.gz",
+  "dsh-purge-1.3.1.zip",
   "release-manifest.json",
   "DOWNLOAD.md",
   "SHA256SUMS.txt",
 ];
 
 assert.equal(pkg.name, "dsh-purge");
-assert.equal(pkg.version, "1.3.0", "package version must match the release");
+assert.equal(pkg.version, "1.3.1", "package version must match the release");
 assert.equal(pkg.dshTarget, "0.2.2-rc.5", "primary DSH target must match the release");
 assert.deepEqual(pkg.dshTargets, targets, "supported DSH targets must stay ordered and complete");
 assert.equal(pkg.engines?.node, ">=18", "the Node 18 compatibility floor must be declared");
@@ -38,7 +38,7 @@ assert.equal(pkg.dsh?.install, undefined, "dsh.install metadata must stay absent
 doesNotMatch(read("package.json"), /github\.com\/YuJunZhiXue\/dsh-purge/i, "package metadata must not reference the dead original operational repository");
 doesNotMatch(read("package.json"), /codeload\.github\.com|dsh:\/\/plugin\/install\b/i, "package metadata must not reference dead original install URLs");
 
-matches(releaseNotes, /^# 1\.3\.0\r?\n/, "release notes must start with the package version");
+matches(releaseNotes, /^# 1\.3\.1\r?\n/, "release notes must start with the package version");
 function releaseBlock(version) {
   const escaped = version.replaceAll(".", "\\.");
   const heading = new RegExp(`^# ${escaped}\\r?\\n`, "m").exec(releaseNotes);
@@ -248,11 +248,11 @@ for (const file of readmes) {
   const downloadStart = text.indexOf("\n## ");
   const downloadEnd = text.indexOf("\n## ", downloadStart + 1);
   const downloadSection = text.slice(downloadStart, downloadEnd);
-  for (const asset of ["dsh-purge-1.3.0-windows.zip", "dsh-purge-1.3.0-linux-macos.tar.gz", "dsh-purge-1.3.0.tgz", "dsh-purge-1.3.0.zip"]) {
-    assert.ok(downloadSection.includes(`https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.0/${asset}`), `${file} must prominently link directly to ${asset}`);
+  for (const asset of ["dsh-purge-1.3.1-windows.zip", "dsh-purge-1.3.1-linux-macos.tar.gz", "dsh-purge-1.3.1.tgz", "dsh-purge-1.3.1.zip"]) {
+    assert.ok(downloadSection.includes(`https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/${asset}`), `${file} must prominently link directly to ${asset}`);
   }
-  assert.ok(downloadSection.includes("https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.0"), `${file} must prominently link to the v1.3.0 Release page`);
-  assert.ok(downloadSection.includes("https://www.npmjs.com/package/dsh-purge/v/1.3.0"), `${file} must prominently link to the npm package`);
+  assert.ok(downloadSection.includes("https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1"), `${file} must prominently link to the v1.3.1 Release page`);
+  doesNotMatch(downloadSection, /npmjs\.com\/package\/dsh-purge/, `${file} must not link to an unpublished npm package`);
 }
 
 const workflow = read(".github/workflows/release.yml").replace(/\r\n/g, "\n");
@@ -395,4 +395,4 @@ assert.ok(checksumVerification > download, "release must verify all downloaded c
 assert.ok(uploadedVerification > checksumVerification, "release must verify the downloaded manifest after checksum verification");
 assert.ok(draftPublish > uploadedVerification, "a draft release must publish only after downloaded verification succeeds");
 
-console.log("Release metadata, documentation, and CI are consistent (dsh-purge 1.3.0).");
+console.log(`Release metadata, documentation, and CI are consistent (dsh-purge ${pkg.version}).`);
