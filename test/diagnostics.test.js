@@ -569,6 +569,17 @@ test("known-root replacement precedes the residual absolute-path fallback", () =
   assert.deepEqual(diagnostics.redactDiagnostics(redacted), redacted);
 });
 
+test("known-root replacement preserves quoted error context", () => {
+  const dshHome = "C:\\Temp\\dsh-purge-doctor-failure\\Private User";
+  withEnvironment({ DSH_HOME: dshHome, SECRET: "true" }, () => {
+    const message = diagnostics.redactDiagnosticsError(
+      new Error(`collection failed with flag true at "${dshHome}"`),
+    );
+
+    assert.equal(message, 'collection failed with flag <REDACTED> at "<DSH_HOME>"');
+  });
+});
+
 test("residual Windows paths redact before SystemRoot environment replacement", () => {
   withEnvironment({ SystemRoot: "C:\\Windows" }, () => {
     const input = `SystemRoot=C:\\Windows; failed to open "C:\\Windows\\O'Brien Private Folder\\extensionless"`;
