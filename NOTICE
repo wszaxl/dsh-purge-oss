@@ -1,0 +1,12 @@
+dsh-purge
+Copyright 2026 YuJunZhiXue
+
+Public maintenance repository: https://github.com/wszaxl/dsh-purge-oss
+
+This product is licensed under the Apache License, Version 2.0.
+Derivative works must retain this NOTICE and attribution.
+
+Third-party component:
+- dsh-redteam-mode — MIT License
+- Copyright (c) 2026 Jueze-2019
+- Bundled license: docs/redteam-upstream-LICENSE
