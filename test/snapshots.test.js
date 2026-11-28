@@ -377,14 +377,24 @@ test("an unreadable existing target fails snapshot creation closed", () => {
   const host = makeHost({ backed: false });
   const originalOpen = fs.openSync;
   const originalRead = fs.readFileSync;
+  const targetStat = fs.statSync(host.agentFile);
+  const isTarget = (file) => {
+    if (typeof file !== "string") return false;
+    try {
+      const stat = fs.statSync(file);
+      return stat.dev === targetStat.dev && stat.ino === targetStat.ino;
+    } catch {
+      return false;
+    }
+  };
   const denied = () => Object.assign(new Error("simulated EACCES"), { code: "EACCES" });
   try {
     fs.openSync = (file, ...args) => {
-      if (typeof file === "string" && path.resolve(file) === path.resolve(host.agentFile)) throw denied();
+      if (isTarget(file)) throw denied();
       return originalOpen(file, ...args);
     };
     fs.readFileSync = (file, ...args) => {
-      if (typeof file === "string" && path.resolve(file) === path.resolve(host.agentFile)) throw denied();
+      if (isTarget(file)) throw denied();
       return originalRead(file, ...args);
     };
 
@@ -833,7 +843,7 @@ test("capture and restore refuse directory links that escape a host root", (t) =
       return;
     }
 
-    assert.throws(() => createSnapshot({ dshHome: host.dshHome, aiBases: [host.aiBase] }), /symlink/i);
+    assert.throws(() => createSnapshot({ dshHome: host.dshHome, aiBases: [host.aiBase] }), /symlink|escapes its captured root/i);
     assert.equal(fs.readFileSync(path.join(outsideDir, "index.js"), "utf8"), "outside\n");
   } finally {
     host.cleanup();
