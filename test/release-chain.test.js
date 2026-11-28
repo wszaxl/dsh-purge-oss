@@ -488,6 +488,13 @@ test("a matching version tag is packaged from its verified commit", () => {
 
 const hasUnzip = spawnSync("unzip", ["-v"], { encoding: "utf8" }).status === 0;
 
+test("default branch pushes run validation while only master can publish", () => {
+  const workflow = fs.readFileSync(path.join(repoRoot, ".github", "workflows", "release.yml"), "utf8").replace(/\r\n/g, "\n");
+  assert.match(workflow, /on:\n  push:\n    branches:\n      - main\n      - master\n  pull_request:/);
+  const releaseJob = workflow.slice(workflow.indexOf("\n  release:\n"));
+  assert.match(releaseJob, /if: github\.event_name == 'push' && github\.ref == 'refs\/heads\/master'/);
+});
+
 test("real git archive and unzip preserve the required release payload", { skip: !hasUnzip }, () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-real-archive-"));
   const archive = path.join(root, "release.zip");

@@ -64,7 +64,7 @@ ${END}`;
 
 const check = process.argv.includes("--check");
 if (process.argv.slice(2).some((arg) => arg !== "--check")) throw new Error("usage: build-client.mjs [--check]");
-let client = readFileSync(clientPath, "utf8");
+let client = readFileSync(clientPath, "utf8").replace(/\r\n/g, "\n");
 if (!client.includes(BEGIN) || !client.includes(END)) {
 	throw new Error("client.js missing drill markers; run patch-client-dock.mjs first");
 }

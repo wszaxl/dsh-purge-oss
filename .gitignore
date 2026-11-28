@@ -11,6 +11,7 @@ docs/agents/
 .cursor/
 
 # 本地草稿，不进仓库
+.worktrees/
 scripts/tmp-*.mjs
 scripts/test-*.mjs
 .scratch/

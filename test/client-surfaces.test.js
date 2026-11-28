@@ -97,3 +97,27 @@ test("client build check rejects generated drift without rewriting the artifact"
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
   }
 });
+
+test("client build check accepts CRLF checkouts without rewriting the artifact", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-client-crlf-"));
+  try {
+    fs.mkdirSync(path.join(root, "scripts"), { recursive: true });
+    fs.mkdirSync(path.join(root, "lib", "redteam"), { recursive: true });
+    fs.copyFileSync(path.join(repoRoot, "scripts", "build-client.mjs"), path.join(root, "scripts", "build-client.mjs"));
+    const source = path.join(root, "lib", "redteam", "client.js");
+    const generated = path.join(root, "client.js");
+    fs.writeFileSync(source, fs.readFileSync(path.join(repoRoot, "lib", "redteam", "client.js"), "utf8").replace(/\r?\n/g, "\r\n"));
+    fs.writeFileSync(generated, fs.readFileSync(path.join(repoRoot, "client.js"), "utf8").replace(/\r?\n/g, "\r\n"));
+    const before = fs.readFileSync(generated, "utf8");
+
+    const result = spawnSync(process.execPath, [path.join(root, "scripts", "build-client.mjs"), "--check"], {
+      cwd: root,
+      encoding: "utf8",
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /in sync/i);
+    assert.equal(fs.readFileSync(generated, "utf8"), before);
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 50 });
+  }
+});

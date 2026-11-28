@@ -219,7 +219,7 @@ for (const file of readmes) {
 }
 
 const workflow = read(".github/workflows/release.yml").replace(/\r\n/g, "\n");
-matches(workflow, /^on:\n\s+push:\n\s+branches:\n\s+- master\n/m, "pushes to master must trigger CI");
+matches(workflow, /^on:\n\s+push:\n\s+branches:\n\s+- main\n\s+- master\n/m, "main and master pushes must trigger CI");
 matches(workflow, /^  pull_request:/m, "pull requests must trigger CI");
 matches(workflow, /^permissions:\n  contents: read\n\nconcurrency:/m, "workflow-level permissions must grant only contents: read");
 doesNotMatch(workflow, /contents:\s*["']?write-all\b/i, "workflow must never grant write-all permissions");
@@ -304,7 +304,7 @@ for (const entry of [
 matches(sqliteJob, /@deepseek-ai\/dsh-tools/, "the tools import check must provide the host tool factory without installing dependencies");
 doesNotMatch(sqliteJob, /gh release|upload-artifact|contents:\s*write\b/i, "the SQLite test lane must not publish or upload release assets");
 matches(releaseJob, /needs:\s*\[tests, sqlite-tests\]\n/, "release must wait for both the Node 18 matrix and the Node 22 SQLite lane");
-matches(releaseJob, /if:\s*github\.event_name\s*==\s*['"]push['"]/, "release must run only on push events");
+matches(releaseJob, /if:\s*github\.event_name\s*==\s*['"]push['"]\s*&&\s*github\.ref\s*==\s*['"]refs\/heads\/master['"]/, "release must run only on master push events");
 matches(releaseJob, /runs-on:\s*ubuntu-latest/, "release packaging must remain on Ubuntu");
 matches(releaseJob, /uses:\s*actions\/setup-node@v4\n\s+with:\n\s+node-version:\s*['"]18['"]/, "release packaging must use Node 18 for TAP-compatible tests");
 matches(releaseJob, /^    permissions:\n      contents: write\n    steps:/m, "only the release job may grant contents: write");
