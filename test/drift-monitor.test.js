@@ -294,6 +294,31 @@ test("failed atomic replacement leaves the prior history intact and removes temp
   });
 });
 
+test("transient lock read errors are retried before failing closed", async () => {
+  const drift = await loadDriftMonitor();
+  withTempHome((dshHome) => {
+    const lock = `${historyPath(dshHome)}.lock`;
+    fs.mkdirSync(path.dirname(lock), { recursive: true });
+    fs.writeFileSync(lock, `${process.pid}:controlled-owner\n`);
+    const originalRead = fs.readFileSync;
+    let lockReads = 0;
+    fs.readFileSync = (file, ...args) => {
+      if (String(file) === lock) {
+        lockReads += 1;
+        if (lockReads === 1) throw Object.assign(new Error("simulated transient lock share violation"), { code: "EPERM" });
+        if (lockReads === 2) fs.unlinkSync(lock);
+      }
+      return originalRead(file, ...args);
+    };
+    try {
+      assert.doesNotThrow(() => drift.recordDriftSnapshot(dshHome, diagnosticsFixture()));
+      assert.equal(drift.readDriftHistory(dshHome).length, 1);
+    } finally {
+      fs.readFileSync = originalRead;
+    }
+  });
+});
+
 test("concurrent processes do not lose atomic JSONL appends", async () => {
   const drift = await loadDriftMonitor();
   await withTempHomeAsync(async (dshHome) => {
