@@ -306,6 +306,7 @@ doesNotMatch(sqliteJob, /gh release|upload-artifact|contents:\s*write\b/i, "the 
 matches(releaseJob, /needs:\s*\[tests, sqlite-tests\]\n/, "release must wait for both the Node 18 matrix and the Node 22 SQLite lane");
 matches(releaseJob, /if:\s*github\.event_name\s*==\s*['"]push['"]/, "release must run only on push events");
 matches(releaseJob, /runs-on:\s*ubuntu-latest/, "release packaging must remain on Ubuntu");
+matches(releaseJob, /uses:\s*actions\/setup-node@v4\n\s+with:\n\s+node-version:\s*['"]18['"]/, "release packaging must use Node 18 for TAP-compatible tests");
 matches(releaseJob, /^    permissions:\n      contents: write\n    steps:/m, "only the release job may grant contents: write");
 matches(releaseJob, /git archive --format=zip/, "release must preserve ZIP packaging");
 matches(releaseJob, /manifest="release-manifest\.json"/, "release must use the exact release-manifest.json filename");
