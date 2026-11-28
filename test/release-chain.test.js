@@ -368,6 +368,7 @@ printf 'unzip %s\\n' "$*" >> "$FAKE_LOG"
       GITHUB_SHA: githubSha,
       GH_TOKEN: "controlled-test-token",
       FAKE_REAL_NODE: process.execPath.replaceAll("\\", "/"),
+      FAKE_BIN: bin,
       FAKE_LOG: log,
       FAKE_ASSETS: assets,
       FAKE_RELEASE_EXISTS: releaseExists ? "1" : "0",
@@ -379,8 +380,13 @@ printf 'unzip %s\\n' "$*" >> "$FAKE_LOG"
   };
 }
 
+const gitBash = "C:\\Program Files\\Git\\bin\\bash.exe";
+const bash = process.platform === "win32" && fs.existsSync(gitBash) ? gitBash : "bash";
+
 function publish(host) {
-  return spawnSync("bash", ["-c", host.publishScript], { cwd: host.root, env: host.env, encoding: "utf8" });
+  const binPath = process.platform === "win32" ? '$(cygpath -u "$FAKE_BIN")' : "$FAKE_BIN";
+  const script = `export PATH="${binPath}:$PATH"\n${host.publishScript}`;
+  return spawnSync(bash, ["--noprofile", "--norc", "-c", script], { cwd: host.root, env: host.env, encoding: "utf8" });
 }
 
 test("an existing release with both assets is still downloaded and verified", () => {
