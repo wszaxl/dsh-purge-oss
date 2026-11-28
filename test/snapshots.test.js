@@ -161,6 +161,26 @@ function interceptRestoreStaging(onStage, onClose = null) {
   };
 }
 
+test("snapshot accepts Windows short-path aliases for host targets", { skip: process.platform !== "win32" }, () => {
+  const host = makeHost();
+  try {
+    const shortRoot = spawnSync("cmd.exe", [
+      "/d", "/s", "/c", `for %I in ("${host.root}") do @echo %~sI`,
+    ], { encoding: "utf8", shell: true }).stdout.trim();
+    assert.ok(shortRoot && shortRoot !== host.root, "Windows short-path alias was not created");
+    const aliasAiBase = path.join(shortRoot, ...path.relative(host.root, host.aiBase).split(path.sep));
+
+    const created = createSnapshot({ dshHome: host.dshHome, aiBases: [aliasAiBase] });
+
+    assert.equal(created.fileCount, 2);
+    assert.ok(readManifest(host, created.id).files.some(
+      (entry) => entry.path === "dsh-agent-instructions/lib/index.js",
+    ));
+  } finally {
+    host.cleanup();
+  }
+});
+
 test("snapshot captures backed targets byte-for-byte with a path-free manifest", () => {
   const host = makeHost();
   try {

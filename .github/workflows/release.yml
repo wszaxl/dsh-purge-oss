@@ -25,9 +25,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Lint GitHub Actions workflows
-        if: matrix.os == 'ubuntu-latest'
-        uses: docker://rhysd/actionlint:v1.7.7
+      - name: Set up Go for workflow linting
+        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '18'
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache: false
+
+      - name: Install actionlint
+        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '18'
+        shell: bash
+        run: |
+          go install github.com/rhysd/actionlint/cmd/actionlint@v1.7.7
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
       - uses: actions/setup-node@v4
         with:
@@ -48,6 +58,10 @@ jobs:
           node --check scripts/release-manifest.mjs
           node --input-type=module -e "import './lib/index.js'"
           node --input-type=module -e "import './lib/redteam/store-core.js'; import './lib/redteam/schema.js'; import './lib/redteam/evidence-ledger.mjs'"
+
+      - name: Lint GitHub Actions workflows
+        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '18'
+        run: actionlint
 
       - name: Verify generated client
         run: node scripts/build-client.mjs --check
