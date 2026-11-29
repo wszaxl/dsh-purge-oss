@@ -51,7 +51,7 @@ Use the official release page:
 
 Prefer the platform download kit and verify `SHA256SUMS.txt` before installation. Do not pipe a remote script directly into a shell.
 
-Platform commands and verification steps are in `docs/install-matrix.md`.
+Platform commands and verification steps are in the [install matrix](https://github.com/wszaxl/dsh-purge-oss/blob/master/docs/install-matrix.md).
 
 ## 3. Capture the pre-state
 
@@ -103,7 +103,7 @@ A revert-only baseline is invalid if startup settle re-enables the plugin. For a
 4. confirm no dsh-purge injection log appears;
 5. capture doctor state before the first prompt.
 
-Use new sessions, fixed prompts, explicit repetitions, and the case template in `docs/cases/_template.md`.
+Use new sessions, fixed prompts, explicit repetitions, and the [case template](https://github.com/wszaxl/dsh-purge-oss/blob/master/docs/cases/_template.md).
 
 ## 6. Capture evidence
 
