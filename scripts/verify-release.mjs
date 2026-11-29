@@ -124,6 +124,7 @@ for (const name of releaseTemplates) {
   const template = read(`release/${name}`);
   matches(template, /__VERSION__/, `release/${name} must template the package version`);
 }
+doesNotMatch(read("release/DOWNLOAD.md"), /npmjs\.com\/package\/dsh-purge/, "download guide must not link to an unpublished npm package");
 for (const name of ["install.ps1", "install.sh"]) {
   const installer = read(`release/${name}`);
   matches(installer, /__SHA256__/, `release/${name} must template the npm tarball checksum`);

@@ -13,8 +13,6 @@ Release 页面：https://github.com/wszaxl/dsh-purge-oss/releases/tag/v__VERSION
 | [`release-manifest.json`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/release-manifest.json) | 任意平台 | 发布元数据与源码 ZIP 的 SHA-256。 |
 | [`SHA256SUMS.txt`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/SHA256SUMS.txt) | 任意平台 | 所有其他下载文件的 SHA-256 校验值。 |
 
-npm 页面：https://www.npmjs.com/package/dsh-purge/v/__VERSION__
-
 ## Windows
 
 1. 下载并解压 `dsh-purge-__VERSION__-windows.zip`。
