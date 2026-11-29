@@ -12,9 +12,20 @@ const releaseNotes = read("release-notes.md");
 const readmes = ["README.md", "README.zh-CN.md", "README.ja.md"];
 const targets = ["0.2.1-rc.2", "0.2.1-rc.5", "0.2.2-rc.5"];
 const manifestScript = "scripts/release-manifest.mjs";
+const builderScript = "scripts/build-release-downloads.mjs";
+const releaseTemplates = ["install.ps1", "install.sh", "README-windows.txt", "README-unix.txt", "DOWNLOAD.md"];
+const downloadNames = [
+  "dsh-purge-1.3.1.tgz",
+  "dsh-purge-1.3.1-windows.zip",
+  "dsh-purge-1.3.1-linux-macos.tar.gz",
+  "dsh-purge-1.3.1.zip",
+  "release-manifest.json",
+  "DOWNLOAD.md",
+  "SHA256SUMS.txt",
+];
 
 assert.equal(pkg.name, "dsh-purge");
-assert.equal(pkg.version, "1.3.0", "package version must match the release");
+assert.equal(pkg.version, "1.3.1", "package version must match the release");
 assert.equal(pkg.dshTarget, "0.2.2-rc.5", "primary DSH target must match the release");
 assert.deepEqual(pkg.dshTargets, targets, "supported DSH targets must stay ordered and complete");
 assert.equal(pkg.engines?.node, ">=18", "the Node 18 compatibility floor must be declared");
@@ -27,7 +38,7 @@ assert.equal(pkg.dsh?.install, undefined, "dsh.install metadata must stay absent
 doesNotMatch(read("package.json"), /github\.com\/YuJunZhiXue\/dsh-purge/i, "package metadata must not reference the dead original operational repository");
 doesNotMatch(read("package.json"), /codeload\.github\.com|dsh:\/\/plugin\/install\b/i, "package metadata must not reference dead original install URLs");
 
-matches(releaseNotes, /^# 1\.3\.0\r?\n/, "release notes must start with the package version");
+matches(releaseNotes, /^# 1\.3\.1\r?\n/, "release notes must start with the package version");
 function releaseBlock(version) {
   const escaped = version.replaceAll(".", "\\.");
   const heading = new RegExp(`^# ${escaped}\\r?\\n`, "m").exec(releaseNotes);
@@ -100,6 +111,24 @@ matches(manifestSource, /--test-summary/, "manifest generator must consume the t
 matches(manifestSource, /actual\.testCount/, "manifest verification must check testCount");
 matches(manifestSource, /["']release-manifest\.json["']/, "manifest generator must default to release-manifest.json");
 matches(manifestSource, /--verify/, "manifest generator must support post-upload verification");
+assert.ok(fs.existsSync(path.join(repoRoot, builderScript)), "release download-kit builder must exist");
+const builderSource = read(builderScript);
+matches(builderSource, /__VERSION__/, "download-kit builder must substitute the package version");
+matches(builderSource, /__SHA256__/, "download-kit builder must substitute the npm tarball checksum");
+matches(builderSource, /npmCli/, "download-kit builder must invoke npm");
+matches(builderSource, /["']pack["']/, "download-kit builder must run npm pack");
+matches(builderSource, /Compress-Archive/, "Windows download kits must use PowerShell Compress-Archive");
+matches(builderSource, /["']zip["']/, "Unix download kits must use zip");
+matches(builderSource, /["']tar["']/, "Unix download kits must use tar");
+for (const name of releaseTemplates) {
+  const template = read(`release/${name}`);
+  matches(template, /__VERSION__/, `release/${name} must template the package version`);
+}
+for (const name of ["install.ps1", "install.sh"]) {
+  const installer = read(`release/${name}`);
+  matches(installer, /__SHA256__/, `release/${name} must template the npm tarball checksum`);
+  doesNotMatch(installer, /bb7c586fd22347be1131efc22b0169cb65175d5af9686107b087b8e41f0ee028/, `release/${name} must not pin the old v1.3.0 tarball checksum`);
+}
 const launcherSource = read("scripts/run-tests.mjs");
 matches(launcherSource, /--summary-json/, "the test launcher must support summary JSON output");
 for (const field of ["tests", "pass", "fail", "skipped"]) {
@@ -216,6 +245,14 @@ for (const file of readmes) {
   doesNotMatch(text, /github\.com\/YuJunZhiXue\/dsh-purge/i, `${file} must not link to the dead original repository`);
   matches(text, /YuJunZhiXue\/dsh-purge/, `${file} must preserve original attribution text`);
   matches(text, /\[wszaxl\/dsh-purge-oss\]\(https:\/\/github\.com\/wszaxl\/dsh-purge-oss\)/, `${file} must link the public maintenance repository`);
+  const downloadStart = text.indexOf("\n## ");
+  const downloadEnd = text.indexOf("\n## ", downloadStart + 1);
+  const downloadSection = text.slice(downloadStart, downloadEnd);
+  for (const asset of ["dsh-purge-1.3.1-windows.zip", "dsh-purge-1.3.1-linux-macos.tar.gz", "dsh-purge-1.3.1.tgz", "dsh-purge-1.3.1.zip"]) {
+    assert.ok(downloadSection.includes(`https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/${asset}`), `${file} must prominently link directly to ${asset}`);
+  }
+  assert.ok(downloadSection.includes("https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1"), `${file} must prominently link to the v1.3.1 Release page`);
+  doesNotMatch(downloadSection, /npmjs\.com\/package\/dsh-purge/, `${file} must not link to an unpublished npm package`);
 }
 
 const workflow = read(".github/workflows/release.yml").replace(/\r\n/g, "\n");
@@ -260,6 +297,7 @@ const syntaxCheckedEntries = [
   "lib/restart-journal.js",
   "scripts/run-tests.mjs",
   manifestScript,
+  builderScript,
 ];
 for (const entry of syntaxCheckedEntries) {
   assert.ok(testsJob.includes(`node --check ${entry}`), `CI must syntax-check ${entry}`);
@@ -313,9 +351,11 @@ matches(releaseJob, /manifest="release-manifest\.json"/, "release must use the e
 doesNotMatch(releaseJob, /dsh-purge-\$\{version\}\.manifest\.json/, "release must not use the old versioned manifest filename");
 matches(releaseJob, /npm test -- --summary-json "\$test_summary"/, "release must run tests with summary output before packaging");
 matches(releaseJob, /node scripts\/release-manifest\.mjs "\$zip" "\$manifest" --test-summary "\$test_summary"/, "release must generate the manifest from the ZIP and test summary");
-matches(releaseJob, /gh release upload/, "release must upload release assets");
-matches(releaseJob, /gh release upload "\$tag" "\$zip" "\$manifest" --clobber/, "release must upload the manifest beside the ZIP");
-matches(releaseJob, /gh release download "\$tag" --pattern "\$zip" --pattern "\$manifest" --dir "\$verify_dir"/, "release must download both uploaded assets for verification");
+matches(releaseJob, /node scripts\/build-release-downloads\.mjs "\$downloads" "\$zip" "\$manifest"/, "release must build the complete download-kit asset set");
+matches(releaseJob, /assets=\([\s\S]*?"\$tgz"[\s\S]*?"\$windows"[\s\S]*?"\$unix"[\s\S]*?"\$zip"[\s\S]*?"\$manifest"[\s\S]*?"\$download_doc"[\s\S]*?"\$sums"\)/, "release asset list must include kits, npm tarball, source, manifest, download guide, and checksums");
+matches(releaseJob, /upload_args=\(\)[\s\S]*?for asset in "\$\{assets\[@\]\}"; do[\s\S]*?upload_args\+=\("\$downloads\/\$asset"\)[\s\S]*?gh release upload "\$tag" "\$\{upload_args\[@\]\}" --clobber/, "release must upload every built asset together");
+matches(releaseJob, /download_args=\(\)[\s\S]*?for asset in "\$\{assets\[@\]\}"; do[\s\S]*?download_args\+=\(--pattern "\$asset"\)[\s\S]*?gh release download "\$tag" "\$\{download_args\[@\]\}" --dir "\$verify_dir"/, "release must download every uploaded asset for verification");
+matches(releaseJob, /sha256sum -c SHA256SUMS\.txt/, "release must verify every downloaded checksum");
 matches(releaseJob, /node scripts\/release-manifest\.mjs --verify "\$verify_dir\/\$zip" "\$verify_dir\/\$manifest" --test-summary "\$test_summary"/, "release must verify uploaded manifest metadata, testCount, and artifact bytes");
 matches(releaseJob, /https:\/\/github\.com\/\$\{\{ github\.repository \}\}\/releases\/tag\/\$\{tag\}/, "release output must use the dynamic repository URL");
 
@@ -326,8 +366,10 @@ const tests = publishScript.indexOf('npm test -- --summary-json "$test_summary"'
 const archive = publishScript.indexOf("git archive --format=zip");
 const zipIntegrityCheck = publishScript.indexOf('unzip -t "$zip"');
 const manifestGeneration = publishScript.indexOf('node scripts/release-manifest.mjs "$zip" "$manifest" --test-summary "$test_summary"');
-const upload = publishScript.indexOf('gh release upload "$tag" "$zip" "$manifest" --clobber');
-const download = publishScript.indexOf('gh release download "$tag" --pattern "$zip" --pattern "$manifest" --dir "$verify_dir"');
+const downloadBuild = publishScript.indexOf('node scripts/build-release-downloads.mjs "$downloads" "$zip" "$manifest"');
+const upload = publishScript.indexOf('gh release upload "$tag" "${upload_args[@]}" --clobber');
+const download = publishScript.indexOf('gh release download "$tag" "${download_args[@]}" --dir "$verify_dir"');
+const checksumVerification = publishScript.indexOf('sha256sum -c SHA256SUMS.txt');
 const uploadedVerification = publishScript.indexOf('node scripts/release-manifest.mjs --verify "$verify_dir/$zip" "$verify_dir/$manifest" --test-summary "$test_summary"');
 const draftCreate = publishScript.indexOf('args=(release create "$tag" --draft');
 const draftPublish = publishScript.indexOf('gh release edit "$tag" --draft=false');
@@ -338,20 +380,19 @@ assert.ok(archive > tagGuard, "release must reject a mismatched tag before creat
 assert.ok(archive > tests, "release must build the ZIP only after tests produce a summary");
 assert.ok(zipIntegrityCheck > archive, "release must check ZIP integrity after building it");
 assert.ok(manifestGeneration > zipIntegrityCheck, "release must generate the manifest after checking ZIP integrity");
-assert.ok(releaseCheck > manifestGeneration, "release must build and check the ZIP and manifest before handling an existing release");
-const assetCheck = `gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$zip" >/dev/null`;
-const manifestAssetCheck = `gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$manifest" >/dev/null`;
-assert.ok(publishScript.includes(`if ${assetCheck} && ${manifestAssetCheck}; then`), "an existing release is complete only when both ZIP and manifest assets exist");
+assert.ok(downloadBuild > manifestGeneration, "release must build download kits after generating the source manifest");
+assert.ok(releaseCheck > downloadBuild, "release must build and check every asset before handling an existing release");
+const assetCheck = `gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$asset" >/dev/null`;
+assert.ok(publishScript.includes(`for asset in "\${assets[@]}"; do`) && publishScript.includes(assetCheck), "an existing release is complete only when every required asset exists");
 doesNotMatch(publishScript, /\bexit 0\b/, "an existing release must not exit before downloaded verification");
 assert.ok(draftCreate > releaseCheck, "a new release must be created as a draft before upload");
 assert.ok(publicMissingGuard > releaseCheck && publicMissingGuard < upload, "an existing public release missing assets must fail before upload or download");
 assert.ok(upload > releaseCheck, "a draft release with missing assets must upload them");
 const finalAssetCheck = publishScript.lastIndexOf(assetCheck);
-const finalManifestAssetCheck = publishScript.lastIndexOf(manifestAssetCheck);
-assert.ok(finalAssetCheck > upload, "release must confirm the ZIP asset exists after any upload");
-assert.ok(finalManifestAssetCheck > upload, "release must confirm the manifest asset exists after any upload");
-assert.ok(download > finalAssetCheck && download > finalManifestAssetCheck, "release must always download both assets after checking them");
-assert.ok(uploadedVerification > download, "release must always verify the downloaded manifest and ZIP");
+assert.ok(finalAssetCheck > upload, "release must confirm every asset exists after any upload");
+assert.ok(download > finalAssetCheck, "release must always download every asset after checking it");
+assert.ok(checksumVerification > download, "release must verify all downloaded checksums");
+assert.ok(uploadedVerification > checksumVerification, "release must verify the downloaded manifest after checksum verification");
 assert.ok(draftPublish > uploadedVerification, "a draft release must publish only after downloaded verification succeeds");
 
-console.log("Release metadata, documentation, and CI are consistent (dsh-purge 1.3.0).");
+console.log(`Release metadata, documentation, and CI are consistent (dsh-purge ${pkg.version}).`);

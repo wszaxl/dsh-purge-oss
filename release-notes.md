@@ -1,3 +1,19 @@
+# 1.3.1
+
+## 中文
+
+- 新增 Windows 一键安装包、Linux/macOS 一键安装包、npm 标准包、下载说明和 SHA-256 校验文件。
+- 安装脚本在安装前校验 npm 包摘要，不需要管理员权限，不自动应用宿主补丁。
+- Release 工作流自动生成全部下载资产，上传后重新下载并校验清单与 SHA-256，验证通过才公开。
+- README 首屏增加平台下载入口，降低首次安装门槛。
+
+## English
+
+- Add Windows, Linux/macOS, and npm download kits with quick-start guides and SHA-256 checksums.
+- Installers verify the npm tarball before installation, require no administrator privileges, and never apply host patches automatically.
+- The Release workflow builds every asset, downloads it after upload, verifies the manifest and checksums, and only then publishes.
+- Add prominent platform download links near the top of the README.
+
 # 1.3.0
 
 ## 中文

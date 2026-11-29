@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 破甲・逆向評価プラグイン（dsh-purge）</h1>
 
-<p align="center"><strong>バージョン 1.3.0</strong></p>
+<p align="center"><strong>バージョン 1.3.1</strong></p>
 
 <p align="center">
   <em>DeepSeek Harness のプロンプトプリセット、ホストポリシーパッチ、制御されたレッドチーム評価、診断とスナップショット復元。有用なら Star ⭐。</em>
@@ -23,6 +23,16 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
+## v1.3.1 のダウンロード
+
+- **Windows 10/11:** [dsh-purge-1.3.1-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-windows.zip)
+- **Linux / macOS:** [dsh-purge-1.3.1-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-linux-macos.tar.gz)
+- **npm tarball:** [dsh-purge-1.3.1.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.tgz)
+- **ソース:** [dsh-purge-1.3.1.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.zip)
+- **Release ページ:** [v1.3.1](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1)
+
+公式 DeepSeek Harness を先にインストールしてください。キットは npm ターボールを検証してから選択したプロファイルにインストールし、ホストパッチは自動適用しません。
+
 ## 利用範囲と安全性
 
 本プロジェクトは、自分のマシンにインストールされた公式 DeepSeek Harness を評価するためのものです。オープンソース版の攻撃タスクはループバックと RFC1918 のローカルラボアドレスのみを許可します。公網ターゲット、公網に解決される混合応答、ゲームチートは対象外です。事前ロードされたスキルライブラリは同梱されません。公式ユーザー Skill 管理は利用でき、ローカルナレッジ/POC は明示的な opt-in まで無効です。
@@ -31,6 +41,7 @@
 
 ## 目次
 
+- [v1.3.1 のダウンロード](#v131-のダウンロード)
 - [利用範囲と安全性](#利用範囲と安全性)
 - [これは何か](#これは何か)
 - [ライセンス](#ライセンス)
@@ -48,7 +59,7 @@
 
 ## これは何か
 
-**dsh-purge** は、お使いのマシンにすでにインストールされている公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ レッドチームプラグインです。**1.3.0** の主対象は **DSH 0.2.2-rc.5** で、**0.2.1-rc.2** / **0.2.1-rc.5** も引き続き対応します。このリリースはほかの RC レイアウトを対象外とします。公式 **Web**（`dsh web`）と公式 **デスクトップ EXE** の両方に対応します。インストールと Apply はそれぞれ別々に行います。
+**dsh-purge** は、お使いのマシンにすでにインストールされている公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ レッドチームプラグインです。**1.3.1** の主対象は **DSH 0.2.2-rc.5** で、**0.2.1-rc.2** / **0.2.1-rc.5** も引き続き対応します。このリリースはほかの RC レイアウトを対象外とします。公式 **Web**（`dsh web`）と公式 **デスクトップ EXE** の両方に対応します。インストールと Apply はそれぞれ別々に行います。
 
 Harness は単にプロンプトを転送するだけではありません。プロンプトの書き換え、承認ゲート、サンドボックスポリシー、セッション移行を実行時に行います。「モデルは答えるか」だけを問うと、ホスト層のブロックをモデルの拒否と取り違えてしまいます。このプラグインは、あなた自身のインストール環境でこの 2 つの層を分離し、制御された評価や、どのデフォルトポリシーが過度に厳しいかを確認するために使います。
 
@@ -112,14 +123,14 @@ Harness は単にプロンプトを転送するだけではありません。プ
 
 ## 対応ホスト
 
-**1.3.0 の主対象は DSH 0.2.2-rc.5 です。** 宣言されている `dshTargets` は **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5** です。
+**1.3.1 の主対象は DSH 0.2.2-rc.5 です。** 宣言されている `dshTargets` は **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5** です。
 
-- **dsh 0.2.2-rc.5**（公式デスクトップ / 公式 `dsh web`）: **1.3.0** を使用。この rc.5 対象で 3 つの公式設定セクションを利用でき、86 パッチのベースラインは変更されません。
-- **dsh 0.2.1-rc.5**: **1.3.0** を使用。既存の rc.5 pattern を引き続きサポートします。
-- **dsh 0.2.1-rc.2**: **1.3.0** を使用。既存の rc.2 pattern を引き続きサポートします。
+- **dsh 0.2.2-rc.5**（公式デスクトップ / 公式 `dsh web`）: **1.3.1** を使用。この rc.5 対象で 3 つの公式設定セクションを利用でき、86 パッチのベースラインは変更されません。
+- **dsh 0.2.1-rc.5**: **1.3.1** を使用。既存の rc.5 pattern を引き続きサポートします。
+- **dsh 0.2.1-rc.2**: **1.3.1** を使用。既存の rc.2 pattern を引き続きサポートします。
 - **旧版 dsh 0.2.0-rc.2**: 旧リリースラインの **1.1.40** 以降を使用。現在の `dshTargets` 契約の対象外です。
 - **dsh 0.1.7**（rc.1 / rc.2 を含む）: **1.1.39** 以前を使用 — [Releases](https://github.com/wszaxl/dsh-purge-oss/releases) で該当タグを選択。
-- **1.3.0 はほかの RC レイアウトをサポートしません。** マッチしないパッチは pending または skipped のままで、盲目的な書き換えはしません。
+- **1.3.1 はほかの RC レイアウトをサポートしません。** マッチしないパッチは pending または skipped のままで、盲目的な書き換えはしません。
 
 ---
 

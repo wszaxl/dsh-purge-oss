@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 破甲与逆向评测插件（dsh-purge）</h1>
 
-<p align="center"><strong>Version 1.3.0</strong></p>
+<p align="center"><strong>Version 1.3.1</strong></p>
 
 <p align="center">
   <em>Prompt presets, host-policy patches, controlled red-team evaluation, diagnostics and snapshot rollback for DeepSeek Harness. Star ⭐ if useful.</em>
@@ -23,6 +23,16 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
+## Download v1.3.1
+
+- **Windows 10/11:** [dsh-purge-1.3.1-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-windows.zip) — PowerShell installer, npm package, and quick-start guide.
+- **Linux / macOS:** [dsh-purge-1.3.1-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-linux-macos.tar.gz) — Shell installer, npm package, and quick-start guide.
+- **npm tarball:** [dsh-purge-1.3.1.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.tgz).
+- **Source:** [dsh-purge-1.3.1.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.zip).
+- **All releases:** [v1.3.1 Release page](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1) with `DOWNLOAD.md`, `release-manifest.json`, and `SHA256SUMS.txt`.
+
+Install the official DeepSeek Harness first. The kit installers verify the bundled npm tarball before installing into the selected profile; they do not apply host patches automatically.
+
 ## Scope and safety
 
 This project is for authorized evaluation of the official DeepSeek Harness installed on your own machine. The open-source build restricts attack tasks to loopback and RFC1918 local lab addresses; public targets, mixed public DNS answers, and game cheats are out of scope. No preloaded skill library is bundled. Official user Skill management is available, and local knowledge/POC tools stay off until explicit opt-in.
@@ -31,6 +41,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 
 ## Contents
 
+- [Download v1.3.1](#download-v131)
 - [Scope and safety](#scope-and-safety)
 - [What this is](#what-this-is)
 - [License](#license)
@@ -48,7 +59,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 
 ## What this is
 
-**dsh-purge** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. **1.3.0** primarily targets **DSH 0.2.2-rc.5** and retains **0.2.1-rc.2** / **0.2.1-rc.5** compatibility. Other RC layouts are not covered by this release. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
+**dsh-purge** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. **1.3.1** primarily targets **DSH 0.2.2-rc.5** and retains **0.2.1-rc.2** / **0.2.1-rc.5** compatibility. Other RC layouts are not covered by this release. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
 
 Harness does more than forward a prompt. It rewrites prompts, approval gates, sandbox policy, and session migration at runtime. Asking only “will the model answer” treats a host-layer block as a model refusal. This plugin separates those two layers on your own install, for controlled evaluation and for seeing which default policy is too tight.
 
@@ -112,14 +123,14 @@ This repository is licensed under [Apache License 2.0](./LICENSE). Redistributio
 
 ## Supported hosts
 
-**1.3.0 targets DSH 0.2.2-rc.5.** The declared `dshTargets` are **0.2.1-rc.2**, **0.2.1-rc.5**, and **0.2.2-rc.5**.
+**1.3.1 targets DSH 0.2.2-rc.5.** The declared `dshTargets` are **0.2.1-rc.2**, **0.2.1-rc.5**, and **0.2.2-rc.5**.
 
-- **dsh 0.2.2-rc.5** (official desktop / official `dsh web`): use **1.3.0**. The three official settings sections are available on this rc.5 target; the 86-patch baseline is unchanged.
-- **dsh 0.2.1-rc.5**: use **1.3.0**; the existing rc.5 patterns remain supported.
-- **dsh 0.2.1-rc.2**: use **1.3.0**; the original rc.2 patterns remain supported.
+- **dsh 0.2.2-rc.5** (official desktop / official `dsh web`): use **1.3.1**. The three official settings sections are available on this rc.5 target; the 86-patch baseline is unchanged.
+- **dsh 0.2.1-rc.5**: use **1.3.1**; the existing rc.5 patterns remain supported.
+- **dsh 0.2.1-rc.2**: use **1.3.1**; the original rc.2 patterns remain supported.
 - **Legacy dsh 0.2.0-rc.2**: use **1.1.40** or newer from the legacy release line; it is outside the current `dshTargets` contract.
 - **dsh 0.1.7** (incl. rc.1 / rc.2): use **1.1.39** or older — pick the tag on [Releases](https://github.com/wszaxl/dsh-purge-oss/releases).
-- **Other RC layouts are not supported by 1.3.0.** Unmatched patches stay pending or skipped; nothing is rewritten blindly.
+- **Other RC layouts are not supported by 1.3.1.** Unmatched patches stay pending or skipped; nothing is rewritten blindly.
 
 ---
 

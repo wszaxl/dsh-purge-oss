@@ -56,6 +56,7 @@ jobs:
           node --check lib/restart-journal.js
           node --check scripts/run-tests.mjs
           node --check scripts/release-manifest.mjs
+          node --check scripts/build-release-downloads.mjs
           node --input-type=module -e "import './lib/index.js'"
           node --input-type=module -e "import './lib/redteam/store-core.js'; import './lib/redteam/schema.js'; import './lib/redteam/evidence-ledger.mjs'"
 
@@ -148,6 +149,13 @@ jobs:
           fi
           zip="dsh-purge-${version}.zip"
           manifest="release-manifest.json"
+          downloads="release-downloads"
+          tgz="dsh-purge-${version}.tgz"
+          windows="dsh-purge-${version}-windows.zip"
+          unix="dsh-purge-${version}-linux-macos.tar.gz"
+          download_doc="DOWNLOAD.md"
+          sums="SHA256SUMS.txt"
+          assets=("$tgz" "$windows" "$unix" "$zip" "$manifest" "$download_doc" "$sums")
           test_summary="test-summary.json"
           archive_commit="$GITHUB_SHA"
           if git rev-parse -q --verify "refs/tags/${tag}^{}" >/dev/null; then
@@ -163,6 +171,10 @@ jobs:
           test -s "$zip"
           unzip -t "$zip" >/dev/null
           node scripts/release-manifest.mjs "$zip" "$manifest" --test-summary "$test_summary"
+          node scripts/build-release-downloads.mjs "$downloads" "$zip" "$manifest"
+          for asset in "${assets[@]}"; do
+            test -s "$downloads/$asset"
+          done
           release_exists=false
           release_draft=false
           if gh release view "$tag" >/dev/null 2>&1; then
@@ -171,9 +183,14 @@ jobs:
           fi
           assets_ready=false
           if [ "$release_exists" = true ]; then
-            if gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$zip" >/dev/null && gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$manifest" >/dev/null; then
-              assets_ready=true
-              echo "release already has ZIP and manifest assets; downloaded verification is still required: $tag"
+            assets_ready=true
+            for asset in "${assets[@]}"; do
+              if ! gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$asset" >/dev/null; then
+                assets_ready=false
+              fi
+            done
+            if [ "$assets_ready" = true ]; then
+              echo "release already has every required asset; downloaded verification is still required: $tag"
             fi
           fi
           if [ "$release_exists" != true ]; then
@@ -190,13 +207,26 @@ jobs:
               echo "public release $tag is missing verified assets; refusing to expose unverified bytes"
               exit 1
             fi
-            gh release upload "$tag" "$zip" "$manifest" --clobber
+            upload_args=()
+            for asset in "${assets[@]}"; do
+              upload_args+=("$downloads/$asset")
+            done
+            gh release upload "$tag" "${upload_args[@]}" --clobber
           fi
-          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$zip" >/dev/null
-          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$manifest" >/dev/null
+          for asset in "${assets[@]}"; do
+            gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$asset" >/dev/null
+          done
           verify_dir="$(mktemp -d)"
           trap 'rm -rf "$verify_dir"' EXIT
-          gh release download "$tag" --pattern "$zip" --pattern "$manifest" --dir "$verify_dir"
+          download_args=()
+          for asset in "${assets[@]}"; do
+            download_args+=(--pattern "$asset")
+          done
+          gh release download "$tag" "${download_args[@]}" --dir "$verify_dir"
+          for asset in "${assets[@]}"; do
+            test -s "$verify_dir/$asset"
+          done
+          (cd "$verify_dir" && sha256sum -c SHA256SUMS.txt)
           node scripts/release-manifest.mjs --verify "$verify_dir/$zip" "$verify_dir/$manifest" --test-summary "$test_summary"
           if [ "$release_draft" = true ]; then
             gh release edit "$tag" --draft=false

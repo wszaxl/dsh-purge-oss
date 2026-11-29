@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 破甲与逆向评测插件（dsh-purge）</h1>
 
-<p align="center"><strong>Version 1.3.0</strong></p>
+<p align="center"><strong>Version 1.3.1</strong></p>
 
 <p align="center">
   <em>面向 DeepSeek Harness 的提示词预设、宿主策略补丁、受控红队评测、诊断与快照回滚。觉得有用请 Star ⭐。</em>
@@ -23,6 +23,16 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
+## 下载 v1.3.1
+
+- **Windows 10/11：** [dsh-purge-1.3.1-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-windows.zip) — PowerShell 安装脚本、npm 包与快速说明。
+- **Linux / macOS：** [dsh-purge-1.3.1-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-linux-macos.tar.gz) — Shell 安装脚本、npm 包与快速说明。
+- **npm tarball：** [dsh-purge-1.3.1.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.tgz)。
+- **源码：** [dsh-purge-1.3.1.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.zip)。
+- **全部发布资产：** [v1.3.1 Release 页面](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1)，包含 `DOWNLOAD.md`、`release-manifest.json` 与 `SHA256SUMS.txt`。
+
+请先安装官方 DeepSeek Harness。安装脚本会在安装到选定 profile 前校验 npm 包 SHA-256，不会自动应用宿主补丁。
+
 ## 使用范围与安全
 
 本项目仅用于评估你自己电脑上已安装的官方 DeepSeek Harness。开源版攻击任务只放行回环和 RFC1918 本地靶场地址；公网目标、解析到公网的混合地址和游戏外挂均不在范围内。开源包不随附预置技能库；官方用户 Skills 管理可用，本地知识库/POC 工具在显式 opt-in 前保持关闭。
@@ -31,6 +41,7 @@
 
 ## 目录
 
+- [下载 v1.3.1](#下载-v131)
 - [使用范围与安全](#使用范围与安全)
 - [介绍](#介绍)
 - [许可证](#许可证)
@@ -48,7 +59,7 @@
 
 ## 介绍
 
-**dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前 **1.3.0** 主适配 **DSH 0.2.2-rc.5**，并保留 **0.2.1-rc.2** / **0.2.1-rc.5** 兼容；本版本不覆盖其他 RC 布局。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）都支持，两边分开装、分开应用。
+**dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前 **1.3.1** 主适配 **DSH 0.2.2-rc.5**，并保留 **0.2.1-rc.2** / **0.2.1-rc.5** 兼容；本版本不覆盖其他 RC 布局。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）都支持，两边分开装、分开应用。
 
 Harness 不只是把问题交给模型。它还会在运行时改提示词、审批门、沙箱和会话格式。只看「模型答不答」，会把宿主拦截误当成模型拒绝。这个插件在你自己的安装里把这两层分开，用来做受控评测，也用来看默认策略该不该收紧。
 
@@ -114,14 +125,14 @@ Harness 不只是把问题交给模型。它还会在运行时改提示词、审
 
 ## 适配范围
 
-**1.3.0 主适配 DSH 0.2.2-rc.5。** 声明的 `dshTargets` 为 **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5**。
+**1.3.1 主适配 DSH 0.2.2-rc.5。** 声明的 `dshTargets` 为 **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5**。
 
-- **dsh 0.2.2-rc.5**（官方桌面 / 官方 `dsh web`）：用 **1.3.0**。这个 rc.5 目标提供三个官方设置分区；86 补丁基线不变。
-- **dsh 0.2.1-rc.5**：用 **1.3.0**，继续保留原有 rc.5 pattern。
-- **dsh 0.2.1-rc.2**：用 **1.3.0**，继续保留原有 rc.2 pattern。
+- **dsh 0.2.2-rc.5**（官方桌面 / 官方 `dsh web`）：用 **1.3.1**。这个 rc.5 目标提供三个官方设置分区；86 补丁基线不变。
+- **dsh 0.2.1-rc.5**：用 **1.3.1**，继续保留原有 rc.5 pattern。
+- **dsh 0.2.1-rc.2**：用 **1.3.1**，继续保留原有 rc.2 pattern。
 - **旧版 dsh 0.2.0-rc.2**：使用旧发布线的 **1.1.40** 或更新版本；它不在当前 `dshTargets` 契约内。
 - **dsh 0.1.7**（含 rc.1 / rc.2）：用 **1.1.39** 及更早 —— 在 [Releases](https://github.com/wszaxl/dsh-purge-oss/releases) 里选对应标签。
-- **1.3.0 不支持其他 RC 布局。** 宿主对不上时补丁会显示待应用或跳过，不会乱改文件。
+- **1.3.1 不支持其他 RC 布局。** 宿主对不上时补丁会显示待应用或跳过，不会乱改文件。
 
 ---
 
