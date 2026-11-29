@@ -38,7 +38,7 @@
 [**Host Policy Benchmark**](docs/benchmarks/README.md) · [**ローカル A/B レポート**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**ケースライブラリ**](docs/cases/README.md) · [**アップグレード計画**](docs/benchmarks/upgrade-roadmap.md) · [**インストールマトリクス**](docs/install-matrix.md)
 
 - **86 パッチ契約**：apply、冪等性、drift、rollback を検証。
-- **258 合成 case-run**：ネットワーク、モデル呼び出し、実 Harness 書き込みは行わない。
+- **258/258 合成 case-run が成功**：ネットワーク、モデル呼び出し、実 Harness 書き込みは行わない。
 - **実ローカル A/B**：C4 注入成功率は適用時 **3/3**、無効時 **0/3**。良性タスクは両条件とも **9/9**。
 - スナップショット rollback、doctor 証拠、Release SHA-256 検証を workflow に含める。
 - ポータブル Agent 入口：[`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md)。

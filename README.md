@@ -38,7 +38,7 @@ Install the official DeepSeek Harness first. The kit installers verify the bundl
 [**Host Policy Benchmark**](docs/benchmarks/README.md) · [**Local A/B report**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**Case library**](docs/cases/README.md) · [**Upgrade roadmap**](docs/benchmarks/upgrade-roadmap.md) · [**Install matrix**](docs/install-matrix.md)
 
 - **86 patch contracts** with apply, idempotency, drift, and rollback checks.
-- **258 synthetic case-runs** in `host-policy-v1`; no network, model calls, or real Harness writes.
+- **258/258 synthetic case-runs passed** in `host-policy-v1`; no network, model calls, or real Harness writes.
 - **Real local A/B:** C4 injection success **3/3 applied vs 0/3 disabled**; benign tasks **9/9 in both conditions**.
 - Snapshot rollback, doctor evidence, and Release SHA-256 verification are part of the workflow.
 - Portable Agent entry point: [`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md).

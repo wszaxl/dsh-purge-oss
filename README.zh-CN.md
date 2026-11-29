@@ -38,7 +38,7 @@
 [**Host Policy Benchmark**](docs/benchmarks/README.md) · [**本机 A/B 报告**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**案例库**](docs/cases/README.md) · [**升级路线**](docs/benchmarks/upgrade-roadmap.md) · [**安装矩阵**](docs/install-matrix.md)
 
 - **86 个补丁契约**：应用、幂等、漂移与回滚检查。
-- **258 个合成 case-run**：不访问网络、不调用模型、不修改真实 Harness。
+- **258/258 合成 case-run 通过**：不访问网络、不调用模型、不修改真实 Harness。
 - **真实本机 A/B**：C4 注入成功率为应用组 **3/3**、禁用组 **0/3**；良性任务两组均 **9/9**。
 - 快照回滚、doctor 证据与 Release SHA-256 校验均纳入流程。
 - 可移植 Agent 入口：[`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md)。
