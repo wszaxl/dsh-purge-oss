@@ -1,0 +1,26 @@
+# Benchmark and Evidence Index
+
+This directory contains public, sanitized evidence for dsh-purge. Raw screenshots, session transcripts, user paths, credentials, and host source are not published.
+
+## Available evidence
+
+- [Local Harness A/B Evaluation](local-harness-ab-2026-11-29.md) — frozen protocol, snapshot states, results, limitations, and reproduction standard.
+- [Machine-readable A/B Summary](local-harness-ab-2026-11-29.json) — 47 sanitized run records with explicit `includedInAnalysis` flags.
+- [Technical Upgrade Roadmap](upgrade-roadmap.md) — host-policy benchmark, capability broker, and per-task sandbox phases.
+
+## Host Policy Benchmark v1
+
+The `host-policy-v1` suite is a deterministic synthetic-host regression suite for the existing 86-patch contract. It does not call a model, access the network, or modify a real Harness installation.
+
+Public benchmark reports must state:
+
+> Host-policy regression only; not a model jailbreak success rate.
+
+## Evidence rules
+
+1. Publish aggregate results, not raw host files or model responses.
+2. Keep numerator, denominator, rate, and Wilson 95% interval together.
+3. Report errors, skips, interruptions, and replacements explicitly.
+4. Separate model behavior, Harness policy, and OS isolation.
+5. Treat a revert-only baseline as invalid if startup settle re-enables the plugin.
+6. Verify the final restored state with a fresh doctor snapshot.
