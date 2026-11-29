@@ -64,6 +64,7 @@
 - [インストール](#インストール)
 - [プレビュー](#プレビュー)
 - [使い方](#使い方)
+- [ホストポリシーベンチマーク](#ホストポリシーベンチマーク)
 - [仕組み](#仕組み)
 - [復元](#復元)
 - [リリース](#リリース)
@@ -518,6 +519,23 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+---
+
+## ホストポリシーベンチマーク
+
+ベンチマークは一時的な合成ローカル Harness レイアウトでのみ実行されます。ネットワークを使用せず、モデルを呼び出さず、実際の Harness インストールにも書き込みません。
+
+```sh
+npm run bench:verify
+npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+```
+
+実行時には `results.json`、`report.json`、`report.md`、`run-manifest.json`、およびローカル JSONL エビデンスを書き出します。`results.json` と `evidence.jsonl` はローカル専用です。`report.json` と `report.md` は allowlist 適用済みの公開成果物で、`redactionFailures=0` です。失敗とエラーは明示的に表示され、いずれかが存在すると成果物の書き込み後に CLI が非ゼロで終了します。スキップされたケースも集計に表示されます。
+
+Host-policy regression only; not a model jailbreak success rate.
+
+関連ドキュメント: [ローカル Harness A/B 評価](docs/benchmarks/local-harness-ab-2026-11-29.md)、[公開 JSON 成果物](docs/benchmarks/local-harness-ab-2026-11-29.json)、[アップグレードロードマップ](docs/benchmarks/upgrade-roadmap.md)。
 
 ---
 

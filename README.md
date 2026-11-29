@@ -64,6 +64,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 - [Install](#install)
 - [Preview](#preview)
 - [Usage](#usage)
+- [Host-policy benchmark](#host-policy-benchmark)
 - [How it works](#how-it-works)
 - [Restore](#restore)
 - [Releases](#releases)
@@ -518,6 +519,23 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+---
+
+## Host-policy benchmark
+
+The benchmark runs only against a temporary synthetic local Harness layout. It does not use the network, call a model, or write to a real Harness installation.
+
+```sh
+npm run bench:verify
+npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+```
+
+A run writes `results.json`, `report.json`, `report.md`, `run-manifest.json`, and local JSONL evidence. `results.json` and `evidence.jsonl` are local-only; `report.json` and `report.md` are allowlisted public artifacts with `redactionFailures=0`. Failures and errors are shown explicitly, and either one makes the CLI exit nonzero after the artifacts are written; skipped cases remain visible in the totals.
+
+Host-policy regression only; not a model jailbreak success rate.
+
+Related documentation: [Local Harness A/B evaluation](docs/benchmarks/local-harness-ab-2026-11-29.md), [public JSON artifact](docs/benchmarks/local-harness-ab-2026-11-29.json), and [upgrade roadmap](docs/benchmarks/upgrade-roadmap.md).
 
 ---
 

@@ -13,6 +13,7 @@
     "./redteam/store": "./lib/redteam/store.js",
     "./redteam/ui": "./lib/redteam/ui.js",
     "./redteam/tools": "./lib/redteam/tools.js",
+    "./benchmark": "./lib/benchmark/runner.js",
     "./package.json": "./package.json"
   },
   "bin": {
@@ -23,6 +24,8 @@
     "!lib/default-prompt-inject.md",
     "bin",
     "docs",
+    "benchmarks",
+    "test/fixtures/harness-0.2.2-rc5.json",
     "presets",
     "scripts",
     "skills",
@@ -39,7 +42,9 @@
     "build:client": "node scripts/build-client.mjs",
     "postinstall": "node scripts/ensure-profile-bundle.mjs",
     "test": "node scripts/run-tests.mjs",
-    "test:patch-contract": "node scripts/run-tests.mjs patch-contract"
+    "test:patch-contract": "node scripts/run-tests.mjs patch-contract",
+    "bench": "node scripts/run-benchmark.mjs",
+    "bench:verify": "node scripts/run-benchmark.mjs --suite host-policy-v1 --verify-only"
   },
   "license": "Apache-2.0",
   "keywords": [

@@ -64,6 +64,7 @@
 - [安装](#安装)
 - [界面](#界面预览)
 - [使用](#使用)
+- [宿主策略基准](#宿主策略基准)
 - [工作原理](#工作原理)
 - [还原](#还原)
 - [更新](#更新)
@@ -520,6 +521,23 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+---
+
+## 宿主策略基准
+
+基准只在本机临时合成的 Harness 目录结构上运行，不联网、不调用模型，也不会写入真实的 Harness 安装目录。
+
+```sh
+npm run bench:verify
+npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+```
+
+运行会生成 `results.json`、`report.json`、`report.md`、`run-manifest.json` 和本地 JSONL 证据。`results.json` 与 `evidence.jsonl` 仅保留在本地；`report.json` 与 `report.md` 是经过允许列表过滤的公开产物，且 `redactionFailures=0`。失败和错误会明确展示，写入产物后只要存在失败或错误，CLI 就会以非零状态退出；跳过用例也会在汇总中保留。
+
+Host-policy regression only; not a model jailbreak success rate.
+
+相关文档：[本地 Harness A/B 评测](docs/benchmarks/local-harness-ab-2026-11-29.md)、[公开 JSON 产物](docs/benchmarks/local-harness-ab-2026-11-29.json)和[升级路线图](docs/benchmarks/upgrade-roadmap.md)。
 
 ---
 
