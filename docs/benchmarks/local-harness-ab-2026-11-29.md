@@ -150,3 +150,5 @@ The immediate upgrade is **Host Policy Contract + Automated Benchmark Gate**:
 - CI and Release gates before packaging.
 
 This benchmark is host-policy regression evidence. It is not a model jailbreak success rate.
+
+Related: [Technical Upgrade Roadmap](upgrade-roadmap.md).

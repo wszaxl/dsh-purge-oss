@@ -92,6 +92,8 @@ Primary metrics:
 
 The phases are complementary. A benchmark without enforcement only measures; enforcement without evaluation cannot demonstrate that utility and security tradeoffs are acceptable.
 
+Related behavioral evidence: [Local Harness A/B Evaluation](local-harness-ab-2026-11-29.md).
+
 ## References
 
 - OpenHands SDK: https://github.com/OpenHands/software-agent-sdk
