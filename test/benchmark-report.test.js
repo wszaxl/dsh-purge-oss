@@ -81,6 +81,19 @@ test("markdown exposes totals, every ratio component, hashes, and reproduction c
   assert.match(report.markdown, /\| skipRate \| 1 \| 5 \| 20\.00% \| 3\.62% – 62\.45% \|/);
 });
 
+test("public report preserves a validated commit hash that matches GITHUB_SHA", () => {
+  const previous = process.env.GITHUB_SHA;
+  process.env.GITHUB_SHA = run.commit;
+  try {
+    const report = renderBenchmarkReport(run);
+    assert.equal(JSON.parse(report.json).commit, run.commit);
+    assert.match(report.markdown, new RegExp(`Commit:.*${run.commit}`));
+  } finally {
+    if (previous === undefined) delete process.env.GITHUB_SHA;
+    else process.env.GITHUB_SHA = previous;
+  }
+});
+
 test("public report rejects unknown environment, suite, and metric keys", () => {
   assert.throws(
     () => renderBenchmarkReport({ ...run, environment: { ...run.environment, token: "secret" } }),
