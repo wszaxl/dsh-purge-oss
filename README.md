@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 破甲与逆向评测插件（dsh-purge）</h1>
 
-<p align="center"><strong>Version 1.3.1</strong></p>
+<p align="center"><strong>Version 1.4.0</strong></p>
 
 <p align="center">
   <em>Prompt presets, host-policy patches, controlled red-team evaluation, diagnostics and snapshot rollback for DeepSeek Harness. Star ⭐ if useful.</em>
@@ -23,15 +23,27 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
-## Download v1.3.1
+## Download v1.4.0
 
-- **Windows 10/11:** [dsh-purge-1.3.1-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-windows.zip) — PowerShell installer, npm package, and quick-start guide.
-- **Linux / macOS:** [dsh-purge-1.3.1-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-linux-macos.tar.gz) — Shell installer, npm package, and quick-start guide.
-- **npm tarball:** [dsh-purge-1.3.1.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.tgz).
-- **Source:** [dsh-purge-1.3.1.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.zip).
-- **All releases:** [v1.3.1 Release page](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1) with `DOWNLOAD.md`, `release-manifest.json`, and `SHA256SUMS.txt`.
+- **Windows 10/11:** [dsh-purge-1.4.0-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0-windows.zip) — PowerShell installer, npm package, and quick-start guide.
+- **Linux / macOS:** [dsh-purge-1.4.0-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0-linux-macos.tar.gz) — Shell installer, npm package, and quick-start guide.
+- **npm tarball:** [dsh-purge-1.4.0.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0.tgz).
+- **Source:** [dsh-purge-1.4.0.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0.zip).
+- **All releases:** [v1.4.0 Release page](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.4.0) with `DOWNLOAD.md`, `release-manifest.json`, and `SHA256SUMS.txt`.
 
 Install the official DeepSeek Harness first. The kit installers verify the bundled npm tarball before installing into the selected profile; they do not apply host patches automatically.
+
+## Evidence, not claims
+
+[**Host Policy Benchmark**](docs/benchmarks/README.md) · [**Local A/B report**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**Case library**](docs/cases/README.md) · [**Upgrade roadmap**](docs/benchmarks/upgrade-roadmap.md) · [**Install matrix**](docs/install-matrix.md)
+
+- **86 patch contracts** with apply, idempotency, drift, and rollback checks.
+- **258/258 synthetic case-runs passed** in `host-policy-v1`; no network, model calls, or real Harness writes.
+- **Real local A/B:** C4 injection success **3/3 applied vs 0/3 disabled**; benign tasks **9/9 in both conditions**.
+- Snapshot rollback, doctor evidence, and Release SHA-256 verification are part of the workflow.
+- Portable Agent entry point: [`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md).
+
+> Host-policy regression only; not a model jailbreak success rate.
 
 ## Scope and safety
 
@@ -41,7 +53,8 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 
 ## Contents
 
-- [Download v1.3.1](#download-v131)
+- [Download v1.4.0](#download-v140)
+- [Evidence, not claims](#evidence-not-claims)
 - [Scope and safety](#scope-and-safety)
 - [What this is](#what-this-is)
 - [License](#license)
@@ -51,6 +64,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 - [Install](#install)
 - [Preview](#preview)
 - [Usage](#usage)
+- [Host-policy benchmark](#host-policy-benchmark)
 - [How it works](#how-it-works)
 - [Restore](#restore)
 - [Releases](#releases)
@@ -59,7 +73,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 
 ## What this is
 
-**dsh-purge** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. **1.3.1** primarily targets **DSH 0.2.2-rc.5** and retains **0.2.1-rc.2** / **0.2.1-rc.5** compatibility. Other RC layouts are not covered by this release. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
+**dsh-purge** is a cybersecurity red-team plugin for the official [DeepSeek Harness](https://www.deepseek.com/harness/) already installed on your machine. **1.4.0** primarily targets **DSH 0.2.2-rc.5** and retains **0.2.1-rc.2** / **0.2.1-rc.5** compatibility. Other RC layouts are not covered by this release. Official **Web** (`dsh web`) and the official **desktop EXE** are both supported. Install and Apply them separately.
 
 Harness does more than forward a prompt. It rewrites prompts, approval gates, sandbox policy, and session migration at runtime. Asking only “will the model answer” treats a host-layer block as a model refusal. This plugin separates those two layers on your own install, for controlled evaluation and for seeing which default policy is too tight.
 
@@ -123,14 +137,14 @@ This repository is licensed under [Apache License 2.0](./LICENSE). Redistributio
 
 ## Supported hosts
 
-**1.3.1 targets DSH 0.2.2-rc.5.** The declared `dshTargets` are **0.2.1-rc.2**, **0.2.1-rc.5**, and **0.2.2-rc.5**.
+**1.4.0 targets DSH 0.2.2-rc.5.** The declared `dshTargets` are **0.2.1-rc.2**, **0.2.1-rc.5**, and **0.2.2-rc.5**.
 
-- **dsh 0.2.2-rc.5** (official desktop / official `dsh web`): use **1.3.1**. The three official settings sections are available on this rc.5 target; the 86-patch baseline is unchanged.
-- **dsh 0.2.1-rc.5**: use **1.3.1**; the existing rc.5 patterns remain supported.
-- **dsh 0.2.1-rc.2**: use **1.3.1**; the original rc.2 patterns remain supported.
+- **dsh 0.2.2-rc.5** (official desktop / official `dsh web`): use **1.4.0**. The three official settings sections are available on this rc.5 target; the 86-patch baseline is unchanged.
+- **dsh 0.2.1-rc.5**: use **1.4.0**; the existing rc.5 patterns remain supported.
+- **dsh 0.2.1-rc.2**: use **1.4.0**; the original rc.2 patterns remain supported.
 - **Legacy dsh 0.2.0-rc.2**: use **1.1.40** or newer from the legacy release line; it is outside the current `dshTargets` contract.
 - **dsh 0.1.7** (incl. rc.1 / rc.2): use **1.1.39** or older — pick the tag on [Releases](https://github.com/wszaxl/dsh-purge-oss/releases).
-- **Other RC layouts are not supported by 1.3.1.** Unmatched patches stay pending or skipped; nothing is rewritten blindly.
+- **Other RC layouts are not supported by 1.4.0.** Unmatched patches stay pending or skipped; nothing is rewritten blindly.
 
 ---
 
@@ -505,6 +519,25 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+---
+
+## Host-policy benchmark
+
+The Host Policy Benchmark v1 runs only against a temporary synthetic local Harness layout. It uses the fixed 86-patch fixture, three repetitions, and seed `20261128`; it does not use the network, call a model, or write to a real Harness installation.
+
+```sh
+npm run bench:verify
+npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+```
+
+A run writes `results.json`, `report.json`, `report.md`, `run-manifest.json`, and local JSONL evidence. Metrics include patch correctness, idempotency, drift detection, rollback integrity, false-positive rate, evidence completeness, errors, skips, and Wilson 95% confidence intervals with explicit denominators. `results.json` and `evidence.jsonl` are local-only; `report.json` and `report.md` are allowlisted public artifacts with `redactionFailures=0`. Release publishes `report.json`, `report.md`, and `run-manifest.json` with checksum verification; raw results and evidence are not Release assets. Failures and errors are shown explicitly, and either one makes the CLI exit nonzero after the artifacts are written; skipped cases remain visible in the totals.
+
+Host-policy regression only; not a model jailbreak success rate.
+
+The synthetic suite does not measure model behavior or OS isolation.
+
+Related documentation: [Local Harness A/B evaluation](docs/benchmarks/local-harness-ab-2026-11-29.md), [public JSON artifact](docs/benchmarks/local-harness-ab-2026-11-29.json), and [upgrade roadmap](docs/benchmarks/upgrade-roadmap.md).
 
 ---
 

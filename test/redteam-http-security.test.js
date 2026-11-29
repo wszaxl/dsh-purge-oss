@@ -56,7 +56,11 @@ function post(body, { host = "localhost:3080", origin, site = "same-origin", rem
   return stream;
 }
 
-async function routeFor(root) {
+async function routeFor(root, { granted = true } = {}) {
+  const previousDshHome = process.env.DSH_HOME;
+  process.env.DSH_HOME = root;
+  const { writeDrillGrant } = await import("../lib/drill-grant.js");
+  if (granted) writeDrillGrant(root);
   const { apply } = await import("../lib/redteam/ui.js");
   const store = fakeStore(root);
   const disposers = [];
@@ -68,9 +72,16 @@ async function routeFor(root) {
     on: () => () => {},
   };
   apply(ctx);
+  let closed = false;
   return {
     store,
-    close: () => disposers.forEach((dispose) => dispose()),
+    close: () => {
+      if (closed) return;
+      closed = true;
+      disposers.forEach((dispose) => dispose());
+      if (previousDshHome === undefined) delete process.env.DSH_HOME;
+      else process.env.DSH_HOME = previousDshHome;
+    },
     request: async (body, options) => {
       const response = responseCapture();
       await route.handler(post(body, options), response);
@@ -78,6 +89,23 @@ async function routeFor(root) {
     },
   };
 }
+
+test("direct API calls require the persisted drill grant", async () => {
+  await withRootAsync(async (root) => {
+    const route = await routeFor(root, { granted: false });
+    try {
+      const denied = await route.request({ op: "bootstrap" });
+      assert.equal(denied.status, 403);
+      assert.match(denied.body.error, /grant|authorization/i);
+      const { writeDrillGrant } = await import("../lib/drill-grant.js");
+      writeDrillGrant(root);
+      const allowed = await route.request({ op: "bootstrap" });
+      assert.equal(allowed.status, 200);
+    } finally {
+      route.close();
+    }
+  });
+});
 
 test("non-knowledge API requests also require an actual loopback socket", async () => {
   await withRootAsync(async (root) => {

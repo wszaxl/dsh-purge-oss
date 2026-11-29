@@ -11,9 +11,12 @@ Release 页面：https://github.com/wszaxl/dsh-purge-oss/releases/tag/v__VERSION
 | [`dsh-purge-__VERSION__.tgz`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/dsh-purge-__VERSION__.tgz) | 任意平台 | npm 标准包，适合脚本化安装或二次封装。 |
 | [`dsh-purge-__VERSION__.zip`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/dsh-purge-__VERSION__.zip) | 任意平台 | 完整源码与文档，适合手动安装和审查。 |
 | [`release-manifest.json`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/release-manifest.json) | 任意平台 | 发布元数据与源码 ZIP 的 SHA-256。 |
+| [`report.json`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/report.json) | 任意平台 | 白名单过滤后的 Host Policy Benchmark 聚合报告。 |
+| [`report.md`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/report.md) | 任意平台 | Host Policy Benchmark 可读报告与限制说明。 |
+| [`run-manifest.json`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/run-manifest.json) | 任意平台 | 本次合成 benchmark 的套件、夹具与提交元数据。 |
 | [`SHA256SUMS.txt`](https://github.com/wszaxl/dsh-purge-oss/releases/download/v__VERSION__/SHA256SUMS.txt) | 任意平台 | 所有其他下载文件的 SHA-256 校验值。 |
 
-npm 页面：https://www.npmjs.com/package/dsh-purge/v/__VERSION__
+原始 `results.json` 与 `evidence.jsonl` 只保留在本地，不是 Release 资产。宿主策略回归结果不代表模型破甲成功率。
 
 ## Windows
 

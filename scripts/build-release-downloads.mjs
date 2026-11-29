@@ -18,7 +18,8 @@ const windowsName = `dsh-purge-${version}-windows.zip`;
 const unixName = `dsh-purge-${version}-linux-macos.tar.gz`;
 const windowsRoot = `dsh-purge-${version}-windows`;
 const unixRoot = `dsh-purge-${version}-linux-macos`;
-const checksummedNames = [packageName, windowsName, unixName, sourceName, "release-manifest.json", "DOWNLOAD.md"];
+const benchmarkPublicNames = ["report.json", "report.md", "run-manifest.json"];
+const checksummedNames = [packageName, windowsName, unixName, sourceName, "release-manifest.json", "DOWNLOAD.md", ...benchmarkPublicNames];
 const outputNames = [...checksummedNames, "SHA256SUMS.txt"];
 const fixedTime = new Date("1985-10-26T08:15:00Z");
 
@@ -146,7 +147,18 @@ function verifyChecksums(directory) {
   assert.deepEqual([...seen].sort(), [...checksummedNames].sort(), "SHA256SUMS.txt is incomplete");
 }
 
-function buildReleaseDownloads(outputDirectory, sourceZip, manifestPath) {
+function copyBenchmarkReports(benchmarkDirectory, assets) {
+  const directory = path.resolve(benchmarkDirectory);
+  for (const name of benchmarkPublicNames) {
+    const source = path.join(directory, name);
+    assert.ok(fs.existsSync(source) && fs.statSync(source).isFile() && fs.statSync(source).size > 0, `public benchmark asset is missing or empty: ${name}`);
+    fs.copyFileSync(source, path.join(assets, name));
+  }
+  const report = JSON.parse(fs.readFileSync(path.join(assets, "report.json"), "utf8"));
+  assert.equal(report.metrics?.redactionFailures, 0, "public benchmark report must have redactionFailures=0");
+}
+
+function buildReleaseDownloads(outputDirectory, sourceZip, manifestPath, benchmarkDirectory) {
   const output = path.resolve(outputDirectory);
   const source = path.resolve(sourceZip);
   const manifest = path.resolve(manifestPath);
@@ -180,6 +192,7 @@ function buildReleaseDownloads(outputDirectory, sourceZip, manifestPath) {
 
     fs.copyFileSync(source, path.join(assets, sourceName));
     fs.copyFileSync(manifest, path.join(assets, "release-manifest.json"));
+    copyBenchmarkReports(benchmarkDirectory, assets);
     fs.writeFileSync(path.join(assets, "DOWNLOAD.md"), renderTemplate("DOWNLOAD.md"), { mode: 0o644 });
     writeChecksums(assets, packageSha256);
     verifyChecksums(assets);
@@ -194,8 +207,8 @@ function buildReleaseDownloads(outputDirectory, sourceZip, manifestPath) {
 }
 
 function main(args) {
-  if (args.length !== 3) {
-    throw new Error("usage: build-release-downloads.mjs <output-directory> <source-zip> <release-manifest.json>");
+  if (args.length !== 4) {
+    throw new Error("usage: build-release-downloads.mjs <output-directory> <source-zip> <release-manifest.json> <benchmark-directory>");
   }
   buildReleaseDownloads(...args);
 }

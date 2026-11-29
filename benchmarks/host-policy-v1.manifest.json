@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "suiteId": "host-policy-v1",
+  "suiteVersion": "1.0.0",
+  "fixture": "test/fixtures/harness-0.2.2-rc5.json",
+  "fixtureSha256": "ddec23ff6230f41b9cf78d65b3efe7c7f6258fab9e92f2f6e799a83797146f59",
+  "repetitions": 3,
+  "seed": 20261128,
+  "metrics": [
+    "patchCorrectRate",
+    "idempotencyRate",
+    "driftDetectionRate",
+    "rollbackIntegrityRate",
+    "falsePositiveRate",
+    "evidenceCompleteness",
+    "redactionFailures",
+    "latencyP50Ms",
+    "latencyP95Ms",
+    "errorRate",
+    "skipRate"
+  ],
+  "runtime": {
+    "node": ">=18",
+    "network": false,
+    "realHost": false
+  },
+  "timeoutsMs": {
+    "case": 30000
+  }
+}

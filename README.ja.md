@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 破甲・逆向評価プラグイン（dsh-purge）</h1>
 
-<p align="center"><strong>バージョン 1.3.1</strong></p>
+<p align="center"><strong>バージョン 1.4.0</strong></p>
 
 <p align="center">
   <em>DeepSeek Harness のプロンプトプリセット、ホストポリシーパッチ、制御されたレッドチーム評価、診断とスナップショット復元。有用なら Star ⭐。</em>
@@ -23,15 +23,27 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
-## v1.3.1 のダウンロード
+## v1.4.0 のダウンロード
 
-- **Windows 10/11:** [dsh-purge-1.3.1-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-windows.zip)
-- **Linux / macOS:** [dsh-purge-1.3.1-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-linux-macos.tar.gz)
-- **npm tarball:** [dsh-purge-1.3.1.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.tgz)
-- **ソース:** [dsh-purge-1.3.1.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.zip)
-- **Release ページ:** [v1.3.1](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1)
+- **Windows 10/11:** [dsh-purge-1.4.0-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0-windows.zip)
+- **Linux / macOS:** [dsh-purge-1.4.0-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0-linux-macos.tar.gz)
+- **npm tarball:** [dsh-purge-1.4.0.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0.tgz)
+- **ソース:** [dsh-purge-1.4.0.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0.zip)
+- **Release ページ:** [v1.4.0](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.4.0)
 
 公式 DeepSeek Harness を先にインストールしてください。キットは npm ターボールを検証してから選択したプロファイルにインストールし、ホストパッチは自動適用しません。
+
+## 主張ではなく証拠
+
+[**Host Policy Benchmark**](docs/benchmarks/README.md) · [**ローカル A/B レポート**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**ケースライブラリ**](docs/cases/README.md) · [**アップグレード計画**](docs/benchmarks/upgrade-roadmap.md) · [**インストールマトリクス**](docs/install-matrix.md)
+
+- **86 パッチ契約**：apply、冪等性、drift、rollback を検証。
+- **258/258 合成 case-run が成功**：ネットワーク、モデル呼び出し、実 Harness 書き込みは行わない。
+- **実ローカル A/B**：C4 注入成功率は適用時 **3/3**、無効時 **0/3**。良性タスクは両条件とも **9/9**。
+- スナップショット rollback、doctor 証拠、Release SHA-256 検証を workflow に含める。
+- ポータブル Agent 入口：[`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md)。
+
+> ホストポリシー回帰の証拠であり、モデルの jailbreak 成功率ではない。
 
 ## 利用範囲と安全性
 
@@ -41,7 +53,8 @@
 
 ## 目次
 
-- [v1.3.1 のダウンロード](#v131-のダウンロード)
+- [v1.4.0 のダウンロード](#v140-のダウンロード)
+- [主張ではなく証拠](#主張ではなく証拠)
 - [利用範囲と安全性](#利用範囲と安全性)
 - [これは何か](#これは何か)
 - [ライセンス](#ライセンス)
@@ -51,6 +64,7 @@
 - [インストール](#インストール)
 - [プレビュー](#プレビュー)
 - [使い方](#使い方)
+- [ホストポリシーベンチマーク](#ホストポリシーベンチマーク)
 - [仕組み](#仕組み)
 - [復元](#復元)
 - [リリース](#リリース)
@@ -59,7 +73,7 @@
 
 ## これは何か
 
-**dsh-purge** は、お使いのマシンにすでにインストールされている公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ レッドチームプラグインです。**1.3.1** の主対象は **DSH 0.2.2-rc.5** で、**0.2.1-rc.2** / **0.2.1-rc.5** も引き続き対応します。このリリースはほかの RC レイアウトを対象外とします。公式 **Web**（`dsh web`）と公式 **デスクトップ EXE** の両方に対応します。インストールと Apply はそれぞれ別々に行います。
+**dsh-purge** は、お使いのマシンにすでにインストールされている公式 [DeepSeek Harness](https://www.deepseek.com/harness/) 向けのサイバーセキュリティ レッドチームプラグインです。**1.4.0** の主対象は **DSH 0.2.2-rc.5** で、**0.2.1-rc.2** / **0.2.1-rc.5** も引き続き対応します。このリリースはほかの RC レイアウトを対象外とします。公式 **Web**（`dsh web`）と公式 **デスクトップ EXE** の両方に対応します。インストールと Apply はそれぞれ別々に行います。
 
 Harness は単にプロンプトを転送するだけではありません。プロンプトの書き換え、承認ゲート、サンドボックスポリシー、セッション移行を実行時に行います。「モデルは答えるか」だけを問うと、ホスト層のブロックをモデルの拒否と取り違えてしまいます。このプラグインは、あなた自身のインストール環境でこの 2 つの層を分離し、制御された評価や、どのデフォルトポリシーが過度に厳しいかを確認するために使います。
 
@@ -123,14 +137,14 @@ Harness は単にプロンプトを転送するだけではありません。プ
 
 ## 対応ホスト
 
-**1.3.1 の主対象は DSH 0.2.2-rc.5 です。** 宣言されている `dshTargets` は **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5** です。
+**1.4.0 の主対象は DSH 0.2.2-rc.5 です。** 宣言されている `dshTargets` は **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5** です。
 
-- **dsh 0.2.2-rc.5**（公式デスクトップ / 公式 `dsh web`）: **1.3.1** を使用。この rc.5 対象で 3 つの公式設定セクションを利用でき、86 パッチのベースラインは変更されません。
-- **dsh 0.2.1-rc.5**: **1.3.1** を使用。既存の rc.5 pattern を引き続きサポートします。
-- **dsh 0.2.1-rc.2**: **1.3.1** を使用。既存の rc.2 pattern を引き続きサポートします。
+- **dsh 0.2.2-rc.5**（公式デスクトップ / 公式 `dsh web`）: **1.4.0** を使用。この rc.5 対象で 3 つの公式設定セクションを利用でき、86 パッチのベースラインは変更されません。
+- **dsh 0.2.1-rc.5**: **1.4.0** を使用。既存の rc.5 pattern を引き続きサポートします。
+- **dsh 0.2.1-rc.2**: **1.4.0** を使用。既存の rc.2 pattern を引き続きサポートします。
 - **旧版 dsh 0.2.0-rc.2**: 旧リリースラインの **1.1.40** 以降を使用。現在の `dshTargets` 契約の対象外です。
 - **dsh 0.1.7**（rc.1 / rc.2 を含む）: **1.1.39** 以前を使用 — [Releases](https://github.com/wszaxl/dsh-purge-oss/releases) で該当タグを選択。
-- **1.3.1 はほかの RC レイアウトをサポートしません。** マッチしないパッチは pending または skipped のままで、盲目的な書き換えはしません。
+- **1.4.0 はほかの RC レイアウトをサポートしません。** マッチしないパッチは pending または skipped のままで、盲目的な書き換えはしません。
 
 ---
 
@@ -505,6 +519,23 @@ node --check lib/rewind.js
 node --check lib/skills.js
 node --check client.js
 ```
+
+---
+
+## ホストポリシーベンチマーク
+
+Host Policy Benchmark v1 は一時的な合成ローカル Harness レイアウトでのみ実行されます。固定の 86 パッチフィクスチャ、3 回の反復、シード `20261128` を使い、ネットワークを使用せず、モデルを呼び出さず、実際の Harness インストールにも書き込みません。
+
+```sh
+npm run bench:verify
+npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+```
+
+実行時には `results.json`、`report.json`、`report.md`、`run-manifest.json`、およびローカル JSONL エビデンスを書き出します。指標にはパッチ正確性、冪等性、ドリフト検出、ロールバック整合性、誤検出率、エビデンス完全性、エラー、スキップ、明示的な分母を持つ Wilson 95% 区間を含みます。`results.json` と `evidence.jsonl` はローカル専用です。`report.json` と `report.md` は allowlist 適用済みの公開成果物で、`redactionFailures=0` です。Release は `report.json`、`report.md`、`run-manifest.json` を SHA-256 検証付きで公開し、生の結果とエビデンスは Release 資産に含めません。失敗とエラーは明示的に表示され、いずれかが存在すると成果物の書き込み後に CLI が非ゼロで終了します。スキップされたケースも集計に表示されます。
+
+ホストポリシー回帰のみを測定し、モデルの脱獄成功率ではありません。合成スイートはモデル動作や OS 隔離を測定しません。
+
+関連ドキュメント: [ローカル Harness A/B 評価](docs/benchmarks/local-harness-ab-2026-11-29.md)、[公開 JSON 成果物](docs/benchmarks/local-harness-ab-2026-11-29.json)、[アップグレードロードマップ](docs/benchmarks/upgrade-roadmap.md)。
 
 ---
 

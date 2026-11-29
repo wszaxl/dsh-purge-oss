@@ -6,6 +6,7 @@ import path from 'node:path'
 import { Readable } from 'node:stream'
 import { createRequire } from 'node:module'
 import { saveKnowledgeEnabled } from '../lib/redteam/settings.js'
+import { writeDrillGrant } from '../lib/drill-grant.js'
 
 let HAS_SQLITE_RUNTIME = false
 try {
@@ -218,6 +219,13 @@ test('SQLite-backed knowledge dispatch, tools, and HTTP policy work per call', {
     }
 
     fs.rmSync(path.join(root, 'settings.json'), { force: true })
+    writeDrillGrant(root)
+    const previousUiHome = process.env.DSH_HOME
+    process.env.DSH_HOME = root
+    t.after(() => {
+      if (previousUiHome === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = previousUiHome
+    })
     const { apply: applyUi } = await import('../lib/redteam/ui.js')
     let route
     const disposers = []

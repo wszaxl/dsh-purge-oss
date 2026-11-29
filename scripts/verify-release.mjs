@@ -11,21 +11,17 @@ const pkg = JSON.parse(read("package.json"));
 const releaseNotes = read("release-notes.md");
 const readmes = ["README.md", "README.zh-CN.md", "README.ja.md"];
 const targets = ["0.2.1-rc.2", "0.2.1-rc.5", "0.2.2-rc.5"];
+const benchmarkPublicAssets = ["report.json", "report.md", "run-manifest.json"];
 const manifestScript = "scripts/release-manifest.mjs";
 const builderScript = "scripts/build-release-downloads.mjs";
 const releaseTemplates = ["install.ps1", "install.sh", "README-windows.txt", "README-unix.txt", "DOWNLOAD.md"];
-const downloadNames = [
-  "dsh-purge-1.3.1.tgz",
-  "dsh-purge-1.3.1-windows.zip",
-  "dsh-purge-1.3.1-linux-macos.tar.gz",
-  "dsh-purge-1.3.1.zip",
-  "release-manifest.json",
-  "DOWNLOAD.md",
-  "SHA256SUMS.txt",
-];
 
 assert.equal(pkg.name, "dsh-purge");
-assert.equal(pkg.version, "1.3.1", "package version must match the release");
+assert.equal(pkg.version, "1.4.0", "benchmark release version must be 1.4.0");
+assert.ok(pkg.exports["./benchmark"], "package must export the benchmark runner");
+assert.ok(pkg.files.includes("benchmarks"), "package must include benchmark manifests");
+assert.ok(pkg.files.includes("lib"), "package must include the exported benchmark runner");
+assert.ok(pkg.files.includes("test/fixtures/harness-0.2.2-rc5.json"), "package must include the pinned benchmark fixture");
 assert.equal(pkg.dshTarget, "0.2.2-rc.5", "primary DSH target must match the release");
 assert.deepEqual(pkg.dshTargets, targets, "supported DSH targets must stay ordered and complete");
 assert.equal(pkg.engines?.node, ">=18", "the Node 18 compatibility floor must be declared");
@@ -38,7 +34,15 @@ assert.equal(pkg.dsh?.install, undefined, "dsh.install metadata must stay absent
 doesNotMatch(read("package.json"), /github\.com\/YuJunZhiXue\/dsh-purge/i, "package metadata must not reference the dead original operational repository");
 doesNotMatch(read("package.json"), /codeload\.github\.com|dsh:\/\/plugin\/install\b/i, "package metadata must not reference dead original install URLs");
 
-matches(releaseNotes, /^# 1\.3\.1\r?\n/, "release notes must start with the package version");
+matches(releaseNotes, /^# 1\.4\.0\r?\n/, "release notes must start with the package version");
+const benchmarkReleaseBlock = releaseBlock("1.4.0");
+matches(benchmarkReleaseBlock, /Host Policy Benchmark v1/, "v1.4 release notes must introduce Host Policy Benchmark v1");
+matches(benchmarkReleaseBlock, /86-patch fixture[\s\S]*three repetitions[\s\S]*fixed seed[\s\S]*Wilson 95%/i, "v1.4 release notes must document the immutable benchmark design");
+matches(benchmarkReleaseBlock, /no network[\s\S]*no real Harness writes[\s\S]*no model calls/i, "v1.4 release notes must preserve synthetic-only benchmark safety");
+matches(benchmarkReleaseBlock, /host-policy regression is not a model jailbreak success rate/i, "v1.4 release notes must state the benchmark limitation");
+for (const name of benchmarkPublicAssets) {
+  assert.ok(benchmarkReleaseBlock.includes(name), `v1.4 release notes must document public benchmark asset ${name}`);
+}
 function releaseBlock(version) {
   const escaped = version.replaceAll(".", "\\.");
   const heading = new RegExp(`^# ${escaped}\\r?\\n`, "m").exec(releaseNotes);
@@ -113,6 +117,11 @@ matches(manifestSource, /["']release-manifest\.json["']/, "manifest generator mu
 matches(manifestSource, /--verify/, "manifest generator must support post-upload verification");
 assert.ok(fs.existsSync(path.join(repoRoot, builderScript)), "release download-kit builder must exist");
 const builderSource = read(builderScript);
+matches(builderSource, /benchmarkPublicNames/, "download-kit builder must define the public benchmark asset allowlist");
+for (const name of benchmarkPublicAssets) {
+  matches(builderSource, new RegExp(`["']${name.replace(".", "\\.")}["']`), `download-kit builder must include public benchmark asset ${name}`);
+}
+doesNotMatch(builderSource, /results\.json|evidence\.jsonl/, "download-kit builder must not package raw benchmark results or evidence");
 matches(builderSource, /__VERSION__/, "download-kit builder must substitute the package version");
 matches(builderSource, /__SHA256__/, "download-kit builder must substitute the npm tarball checksum");
 matches(builderSource, /npmCli/, "download-kit builder must invoke npm");
@@ -123,6 +132,9 @@ matches(builderSource, /["']tar["']/, "Unix download kits must use tar");
 for (const name of releaseTemplates) {
   const template = read(`release/${name}`);
   matches(template, /__VERSION__/, `release/${name} must template the package version`);
+}
+for (const name of benchmarkPublicAssets) {
+  matches(read("release/DOWNLOAD.md"), new RegExp(`/releases/download/v__VERSION__/${name.replace(".", "\\.")}`), `DOWNLOAD.md must link to public benchmark asset ${name}`);
 }
 for (const name of ["install.ps1", "install.sh"]) {
   const installer = read(`release/${name}`);
@@ -206,9 +218,45 @@ const settingsGuidance = {
   ],
 };
 
+const benchmarkGuidance = {
+  "README.md": [
+    /npm run bench:verify/,
+    /npm run bench -- --suite host-policy-v1 --out artifacts\/benchmark/,
+    /fixed 86-patch fixture[\s\S]*three repetitions[\s\S]*20261128/i,
+    /Wilson 95% confidence intervals/i,
+    /results\.json[\s\S]*evidence\.jsonl[\s\S]*local-only/i,
+    /report\.json[\s\S]*report\.md[\s\S]*run-manifest\.json[\s\S]*checksum verification/i,
+    /not a model jailbreak success rate/i,
+    /local-harness-ab-2026-11-29\.md/,
+    /local-harness-ab-2026-11-29\.json/,
+  ],
+  "README.zh-CN.md": [
+    /npm run bench:verify/,
+    /npm run bench -- --suite host-policy-v1 --out artifacts\/benchmark/,
+    /固定的 86 补丁夹具[\s\S]*3 次重复[\s\S]*20261128/,
+    /Wilson 95% 置信区间/,
+    /results\.json[\s\S]*evidence\.jsonl[\s\S]*仅保留在本地/,
+    /report\.json[\s\S]*report\.md[\s\S]*run-manifest\.json[\s\S]*SHA-256/,
+    /不代表模型破甲成功率/,
+    /local-harness-ab-2026-11-29\.md/,
+    /local-harness-ab-2026-11-29\.json/,
+  ],
+  "README.ja.md": [
+    /npm run bench:verify/,
+    /npm run bench -- --suite host-policy-v1 --out artifacts\/benchmark/,
+    /固定の 86 パッチフィクスチャ[\s\S]*3 回の反復[\s\S]*20261128/,
+    /Wilson 95% 区間/,
+    /results\.json[\s\S]*evidence\.jsonl[\s\S]*ローカル専用/,
+    /report\.json[\s\S]*report\.md[\s\S]*run-manifest\.json[\s\S]*SHA-256/,
+    /モデルの脱獄成功率ではありません/,
+    /local-harness-ab-2026-11-29\.md/,
+    /local-harness-ab-2026-11-29\.json/,
+  ],
+};
+
 for (const file of readmes) {
   const text = read(file);
-  matches(text, /1\.3\.0/, `${file} must show the package version`);
+  matches(text, new RegExp(pkg.version.replace(/\./g, "\\.")), `${file} must show the package version`);
   for (const pattern of [
     /use \*\*1\.2\.0\*\*/i,
     /用 \*\*1\.2\.0\*\*/,
@@ -239,6 +287,9 @@ for (const file of readmes) {
   for (const pattern of settingsGuidance[file]) {
     matches(text, pattern, `${file} must document settings, prompt activation, Skills reuse, and default-off controlled knowledge`);
   }
+  for (const pattern of benchmarkGuidance[file]) {
+    matches(text, pattern, `${file} must document benchmark usage, release assets, limitations, and sanitized A/B evidence`);
+  }
   const publicInstall = text.match(/^git clone "([^"]+)" "\$DSH_HOME\/plugins\/dsh-purge"$/m);
   assert.ok(publicInstall, `${file} must keep its manual public clone command`);
   assert.equal(publicInstall[1], "https://github.com/wszaxl/dsh-purge-oss.git", `${file} must use the public OSS clone URL`);
@@ -248,10 +299,10 @@ for (const file of readmes) {
   const downloadStart = text.indexOf("\n## ");
   const downloadEnd = text.indexOf("\n## ", downloadStart + 1);
   const downloadSection = text.slice(downloadStart, downloadEnd);
-  for (const asset of ["dsh-purge-1.3.1-windows.zip", "dsh-purge-1.3.1-linux-macos.tar.gz", "dsh-purge-1.3.1.tgz", "dsh-purge-1.3.1.zip"]) {
-    assert.ok(downloadSection.includes(`https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/${asset}`), `${file} must prominently link directly to ${asset}`);
+  for (const asset of [`dsh-purge-${pkg.version}-windows.zip`, `dsh-purge-${pkg.version}-linux-macos.tar.gz`, `dsh-purge-${pkg.version}.tgz`, `dsh-purge-${pkg.version}.zip`]) {
+    assert.ok(downloadSection.includes(`https://github.com/wszaxl/dsh-purge-oss/releases/download/v${pkg.version}/${asset}`), `${file} must prominently link directly to ${asset}`);
   }
-  assert.ok(downloadSection.includes("https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1"), `${file} must prominently link to the v1.3.1 Release page`);
+  assert.ok(downloadSection.includes(`https://github.com/wszaxl/dsh-purge-oss/releases/tag/v${pkg.version}`), `${file} must prominently link to the v${pkg.version} Release page`);
   doesNotMatch(downloadSection, /npmjs\.com\/package\/dsh-purge/, `${file} must not link to an unpublished npm package`);
 }
 
@@ -284,6 +335,7 @@ doesNotMatch(testsJob, /docker:\/\/rhysd\/actionlint/, "CI must not depend on th
 doesNotMatch(testsJob, /contents:\s*write\b/, "test jobs must not receive repository write permission");
 matches(testsJob, /node-version:\s*\$\{\{ matrix\.node-version \}\}/, "CI must exercise every Node 18 matrix entry");
 matches(testsJob, /run:\s*npm test -- --summary-json test-summary\.json\n/, "each matrix job must run the full test suite with summary output");
+matches(testsJob, /- name: Verify and run host policy benchmark\n\s+if:\s*matrix\.os == 'ubuntu-latest' && matrix\.node-version == '18'\n\s+shell:\s*bash\n\s+run:\s*\|\n\s+npm run bench:verify\n\s+npm run bench -- --suite host-policy-v1 --out artifacts\/benchmark\n/, "one Ubuntu Node 18 CI lane must verify and run the full synthetic benchmark");
 matches(testsJob, /run:\s*node scripts\/build-client\.mjs --check\n/, "each matrix job must reject generated client drift");
 matches(testsJob, /run:\s*node scripts\/verify-release\.mjs\n/, "each matrix job must verify release consistency");
 const syntaxCheckedEntries = [
@@ -345,28 +397,30 @@ matches(releaseJob, /needs:\s*\[tests, sqlite-tests\]\n/, "release must wait for
 matches(releaseJob, /if:\s*github\.event_name\s*==\s*['"]push['"]/, "release must run only on push events");
 matches(releaseJob, /runs-on:\s*ubuntu-latest/, "release packaging must remain on Ubuntu");
 matches(releaseJob, /uses:\s*actions\/setup-node@v4\n\s+with:\n\s+node-version:\s*['"]18['"]/, "release packaging must use Node 18 for TAP-compatible tests");
+matches(releaseJob, /- name: Verify and run host policy benchmark\n\s+shell:\s*bash\n\s+run:\s*\|\n\s+npm run bench:verify\n\s+npm run bench -- --suite host-policy-v1 --out artifacts\/benchmark\n\s+test -s artifacts\/benchmark\/report\.json\n\s+test -s artifacts\/benchmark\/report\.md\n\s+test -s artifacts\/benchmark\/run-manifest\.json\n/, "release must verify the immutable suite and generate all public benchmark artifacts before packaging");
 matches(releaseJob, /^    permissions:\n      contents: write\n    steps:/m, "only the release job may grant contents: write");
 matches(releaseJob, /git archive --format=zip/, "release must preserve ZIP packaging");
 matches(releaseJob, /manifest="release-manifest\.json"/, "release must use the exact release-manifest.json filename");
 doesNotMatch(releaseJob, /dsh-purge-\$\{version\}\.manifest\.json/, "release must not use the old versioned manifest filename");
 matches(releaseJob, /npm test -- --summary-json "\$test_summary"/, "release must run tests with summary output before packaging");
 matches(releaseJob, /node scripts\/release-manifest\.mjs "\$zip" "\$manifest" --test-summary "\$test_summary"/, "release must generate the manifest from the ZIP and test summary");
-matches(releaseJob, /node scripts\/build-release-downloads\.mjs "\$downloads" "\$zip" "\$manifest"/, "release must build the complete download-kit asset set");
-matches(releaseJob, /assets=\([\s\S]*?"\$tgz"[\s\S]*?"\$windows"[\s\S]*?"\$unix"[\s\S]*?"\$zip"[\s\S]*?"\$manifest"[\s\S]*?"\$download_doc"[\s\S]*?"\$sums"\)/, "release asset list must include kits, npm tarball, source, manifest, download guide, and checksums");
+matches(releaseJob, /node scripts\/build-release-downloads\.mjs "\$downloads" "\$zip" "\$manifest" "\$benchmark_dir"/, "release must pass the generated benchmark directory to the download-kit builder");
+matches(releaseJob, /assets=\([\s\S]*?"\$tgz"[\s\S]*?"\$windows"[\s\S]*?"\$unix"[\s\S]*?"\$zip"[\s\S]*?"\$manifest"[\s\S]*?"\$download_doc"[\s\S]*?"\$sums"[\s\S]*?"report\.json"[\s\S]*?"report\.md"[\s\S]*?"run-manifest\.json"\)/, "release asset list must include kits, npm tarball, source, manifest, download guide, checksums, and public benchmark reports");
+doesNotMatch(releaseJob, /results\.json|evidence\.jsonl/, "release assets must exclude raw benchmark results and evidence");
 matches(releaseJob, /upload_args=\(\)[\s\S]*?for asset in "\$\{assets\[@\]\}"; do[\s\S]*?upload_args\+=\("\$downloads\/\$asset"\)[\s\S]*?gh release upload "\$tag" "\$\{upload_args\[@\]\}" --clobber/, "release must upload every built asset together");
 matches(releaseJob, /download_args=\(\)[\s\S]*?for asset in "\$\{assets\[@\]\}"; do[\s\S]*?download_args\+=\(--pattern "\$asset"\)[\s\S]*?gh release download "\$tag" "\$\{download_args\[@\]\}" --dir "\$verify_dir"/, "release must download every uploaded asset for verification");
 matches(releaseJob, /sha256sum -c SHA256SUMS\.txt/, "release must verify every downloaded checksum");
 matches(releaseJob, /node scripts\/release-manifest\.mjs --verify "\$verify_dir\/\$zip" "\$verify_dir\/\$manifest" --test-summary "\$test_summary"/, "release must verify uploaded manifest metadata, testCount, and artifact bytes");
 matches(releaseJob, /https:\/\/github\.com\/\$\{\{ github\.repository \}\}\/releases\/tag\/\$\{tag\}/, "release output must use the dynamic repository URL");
 
-const publishScript = releaseJob.match(/^        run: \|\n([\s\S]+)$/m)?.[1] ?? "";
+const publishScript = releaseJob.match(/- name: Publish GitHub Release\n[\s\S]*?^        run: \|\n([\s\S]+)$/m)?.[1] ?? "";
 const releaseCheck = publishScript.indexOf('if gh release view "$tag"');
 const tagGuard = publishScript.indexOf('if [ "$commit" != "$GITHUB_SHA" ]; then');
 const tests = publishScript.indexOf('npm test -- --summary-json "$test_summary"');
 const archive = publishScript.indexOf("git archive --format=zip");
 const zipIntegrityCheck = publishScript.indexOf('unzip -t "$zip"');
 const manifestGeneration = publishScript.indexOf('node scripts/release-manifest.mjs "$zip" "$manifest" --test-summary "$test_summary"');
-const downloadBuild = publishScript.indexOf('node scripts/build-release-downloads.mjs "$downloads" "$zip" "$manifest"');
+const downloadBuild = publishScript.indexOf('node scripts/build-release-downloads.mjs "$downloads" "$zip" "$manifest" "$benchmark_dir"');
 const upload = publishScript.indexOf('gh release upload "$tag" "${upload_args[@]}" --clobber');
 const download = publishScript.indexOf('gh release download "$tag" "${download_args[@]}" --dir "$verify_dir"');
 const checksumVerification = publishScript.indexOf('sha256sum -c SHA256SUMS.txt');
@@ -395,4 +449,7 @@ assert.ok(checksumVerification > download, "release must verify all downloaded c
 assert.ok(uploadedVerification > checksumVerification, "release must verify the downloaded manifest after checksum verification");
 assert.ok(draftPublish > uploadedVerification, "a draft release must publish only after downloaded verification succeeds");
 
-console.log(`Release metadata, documentation, and CI are consistent (dsh-purge ${pkg.version}).`);
+const verifySource = fs.readFileSync(fileURLToPath(import.meta.url), "utf8");
+matches(verifySource, /Release metadata, documentation, and CI are consistent \(\$\{pkg\.version\}\)/, "release verification must report the actual package version");
+
+console.log(`Release metadata, documentation, and CI are consistent (${pkg.version}).`);

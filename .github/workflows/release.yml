@@ -70,6 +70,13 @@ jobs:
       - name: Run tests
         run: npm test -- --summary-json test-summary.json
 
+      - name: Verify and run host policy benchmark
+        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '18'
+        shell: bash
+        run: |
+          npm run bench:verify
+          npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+
       - name: Verify release metadata and docs
         run: node scripts/verify-release.mjs
 
@@ -135,6 +142,15 @@ jobs:
         with:
           node-version: '18'
 
+      - name: Verify and run host policy benchmark
+        shell: bash
+        run: |
+          npm run bench:verify
+          npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
+          test -s artifacts/benchmark/report.json
+          test -s artifacts/benchmark/report.md
+          test -s artifacts/benchmark/run-manifest.json
+
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -155,7 +171,8 @@ jobs:
           unix="dsh-purge-${version}-linux-macos.tar.gz"
           download_doc="DOWNLOAD.md"
           sums="SHA256SUMS.txt"
-          assets=("$tgz" "$windows" "$unix" "$zip" "$manifest" "$download_doc" "$sums")
+          benchmark_dir="artifacts/benchmark"
+          assets=("$tgz" "$windows" "$unix" "$zip" "$manifest" "$download_doc" "$sums" "report.json" "report.md" "run-manifest.json")
           test_summary="test-summary.json"
           archive_commit="$GITHUB_SHA"
           if git rev-parse -q --verify "refs/tags/${tag}^{}" >/dev/null; then
@@ -171,7 +188,7 @@ jobs:
           test -s "$zip"
           unzip -t "$zip" >/dev/null
           node scripts/release-manifest.mjs "$zip" "$manifest" --test-summary "$test_summary"
-          node scripts/build-release-downloads.mjs "$downloads" "$zip" "$manifest"
+          node scripts/build-release-downloads.mjs "$downloads" "$zip" "$manifest" "$benchmark_dir"
           for asset in "${assets[@]}"; do
             test -s "$downloads/$asset"
           done
