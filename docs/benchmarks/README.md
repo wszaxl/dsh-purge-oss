@@ -7,6 +7,8 @@ This directory contains public, sanitized evidence for dsh-purge. Raw screenshot
 - [Local Harness A/B Evaluation](local-harness-ab-2026-11-29.md) — frozen protocol, snapshot states, results, limitations, and reproduction standard.
 - [Machine-readable A/B Summary](local-harness-ab-2026-11-29.json) — 47 sanitized run records with explicit `includedInAnalysis` flags.
 - [Technical Upgrade Roadmap](upgrade-roadmap.md) — host-policy benchmark, capability broker, and per-task sandbox phases.
+- [Portable Agent Skill](../../skills/dsh-purge-eval/SKILL.md) — guided install, doctor, benchmark, evidence, and rollback workflow.
+- [Installation Matrix](../install-matrix.md) — Windows/macOS/Linux and Web/Desktop verification commands.
 
 ## Host Policy Benchmark v1
 
