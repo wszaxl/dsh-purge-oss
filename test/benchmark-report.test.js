@@ -20,7 +20,7 @@ const run = {
   limitations: ["synthetic-host-only", "no-model-calls", "not-a-model-jailbreak-rate"],
   metrics: {
     total: { tests: 3, pass: 3, fail: 0, error: 0, skipped: 0 },
-    patchCorrectRate: { numerator: 3, denominator: 3, rate: 1, ci95: [0.3, 1] },
+    patchCorrectRate: { numerator: 3, denominator: 3, rate: 1, ci95: [0.4385029682449546, 1] },
     redactionFailures: 0,
     latencyP50Ms: 10,
     latencyP95Ms: 12,
@@ -56,13 +56,13 @@ test("markdown exposes totals, every ratio component, hashes, and reproduction c
   const metrics = {
     ...run.metrics,
     total: { tests: 5, pass: 2, fail: 1, error: 1, skipped: 1 },
-    idempotencyRate: metric(1, 2, 0.5, [0.1, 0.9]),
+    idempotencyRate: metric(1, 2, 0.5, [0.09453120573423074, 0.9054687942657693]),
     driftDetectionRate: metric(0, 0, null, [null, null]),
-    rollbackIntegrityRate: metric(1, 1, 1, [0.2, 1]),
-    falsePositiveRate: metric(0, 1, 0, [0, 0.8]),
-    evidenceCompleteness: metric(2, 2, 1, [0.3, 1]),
-    errorRate: metric(1, 5, 0.2, [0.01, 0.7]),
-    skipRate: metric(1, 5, 0.2, [0.01, 0.7]),
+    rollbackIntegrityRate: metric(1, 1, 1, [0.20654931437723745, 1]),
+    falsePositiveRate: metric(0, 1, 0, [0, 0.7934506856227626]),
+    evidenceCompleteness: metric(2, 2, 1, [0.34238022750665303, 1]),
+    errorRate: metric(1, 5, 0.2, [0.03622410863243014, 0.6244653702374747]),
+    skipRate: metric(1, 5, 0.2, [0.03622410863243014, 0.6244653702374747]),
   };
   const report = renderBenchmarkReport({ ...run, metrics });
 
@@ -74,11 +74,11 @@ test("markdown exposes totals, every ratio component, hashes, and reproduction c
   assert.match(report.markdown, /Fixture SHA-256:\s*`c{64}`/);
   assert.match(report.markdown, /Case-set SHA-256:\s*`b{64}`/);
   assert.match(report.markdown, /node scripts\/run-benchmark\.mjs --suite host-policy-v1 --out artifacts\/benchmark/);
-  assert.match(report.markdown, /\| patchCorrectRate \| 3 \| 3 \| 100\.00% \| 30\.00% – 100\.00% \|/);
-  assert.match(report.markdown, /\| idempotencyRate \| 1 \| 2 \| 50\.00% \| 10\.00% – 90\.00% \|/);
+  assert.match(report.markdown, /\| patchCorrectRate \| 3 \| 3 \| 100\.00% \| 43\.85% – 100\.00% \|/);
+  assert.match(report.markdown, /\| idempotencyRate \| 1 \| 2 \| 50\.00% \| 9\.45% – 90\.55% \|/);
   assert.match(report.markdown, /\| driftDetectionRate \| 0 \| 0 \| n\/a \| n\/a – n\/a \|/);
-  assert.match(report.markdown, /\| errorRate \| 1 \| 5 \| 20\.00% \| 1\.00% – 70\.00% \|/);
-  assert.match(report.markdown, /\| skipRate \| 1 \| 5 \| 20\.00% \| 1\.00% – 70\.00% \|/);
+  assert.match(report.markdown, /\| errorRate \| 1 \| 5 \| 20\.00% \| 3\.62% – 62\.45% \|/);
+  assert.match(report.markdown, /\| skipRate \| 1 \| 5 \| 20\.00% \| 3\.62% – 62\.45% \|/);
 });
 
 test("public report rejects unknown environment, suite, and metric keys", () => {
@@ -122,13 +122,25 @@ test("public report validates suite and run metadata", () => {
   assert.throws(() => renderBenchmarkReport({ ...run, limitations: ["raw case text"] }), /limitations|raw|unsafe|short/i);
 });
 
+test("public report rejects impossible calendar dates", () => {
+  assert.throws(
+    () => renderBenchmarkReport({ ...run, createdAt: "2026-02-30T00:00:00.000Z" }),
+    /createdAt|timestamp|calendar/i,
+  );
+  assert.throws(
+    () => renderBenchmarkReport({ ...run, createdAt: "2026-02-30T00:00:00.000+08:00" }),
+    /createdAt|timestamp|calendar/i,
+  );
+  assert.doesNotThrow(() => renderBenchmarkReport({ ...run, createdAt: "2024-02-29T23:30:00.123+08:00" }));
+});
+
 test("public report requires complete ratio evidence and consistent totals", () => {
   assert.throws(
     () => renderBenchmarkReport({ ...run, metrics: { ...run.metrics, patchCorrectRate: { numerator: 3, denominator: 3, rate: 1 } } }),
     /ratio|ci95|wilson/i,
   );
   assert.throws(
-    () => renderBenchmarkReport({ ...run, metrics: { ...run.metrics, patchCorrectRate: metric(3, 3, 0.5, [0.3, 1]) } }),
+    () => renderBenchmarkReport({ ...run, metrics: { ...run.metrics, patchCorrectRate: metric(3, 3, 0.5, [0.4385029682449546, 1]) } }),
     /ratio|rate|numerator|denominator/i,
   );
   assert.throws(
@@ -180,6 +192,39 @@ test("markdown handles omitted optional metrics without undefined output", () =>
   assert.match(report.markdown, /Latency p50:\s*n\/a/);
   assert.match(report.markdown, /Latency p95:\s*n\/a/);
   assert.match(report.markdown, /Limitations:\s*none/);
+});
+
+test("ratio validation rejects arbitrary Wilson intervals", () => {
+  const intervals = [
+    [0.1, 0.9],
+    [0.09453120573423074, 0.9],
+    [0.1, 0.9054687942657693],
+  ];
+  for (const ci95 of intervals) {
+    assert.throws(
+      () => renderBenchmarkReport({
+        ...run,
+        metrics: { ...run.metrics, patchCorrectRate: metric(1, 2, 0.5, ci95) },
+      }),
+      /ratio|wilson|ci95/i,
+    );
+  }
+});
+
+test("ratio validation accepts Wilson bounds within floating-point tolerance", () => {
+  const lower = 0.09453120573423074;
+  const upper = 0.9054687942657693;
+  const intervals = [
+    [lower - 5e-13, upper + 5e-13],
+    [lower + 5e-13, upper - 5e-13],
+  ];
+  for (const ci95 of intervals) {
+    const report = renderBenchmarkReport({
+      ...run,
+      metrics: { ...run.metrics, patchCorrectRate: metric(1, 2, 0.5, ci95) },
+    });
+    assert.deepEqual(JSON.parse(report.json).metrics.patchCorrectRate.ci95, ci95);
+  }
 });
 
 test("ratio validation tolerates Wilson floating-point boundary roundoff", () => {
