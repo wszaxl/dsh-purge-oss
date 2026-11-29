@@ -53,7 +53,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 
 ## Contents
 
-- [Download v1.4.0](#download-v131)
+- [Download v1.4.0](#download-v140)
 - [Evidence, not claims](#evidence-not-claims)
 - [Scope and safety](#scope-and-safety)
 - [What this is](#what-this-is)

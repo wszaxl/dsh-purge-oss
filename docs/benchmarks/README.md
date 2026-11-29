@@ -28,6 +28,8 @@ Reproduce with `npm run bench -- --suite host-policy-v1 --out artifacts/benchmar
 
 The `host-policy-v1` suite is a deterministic synthetic-host regression suite for the existing 86-patch contract. It does not call a model, access the network, or modify a real Harness installation.
 
+The CLI fails closed on a skip-only run: when `total.tests > 0` and `total.pass + total.fail + total.error === 0`, it still writes all artifacts and prints the case-run summary, then exits nonzero with an explicit fail-closed message.
+
 Public benchmark reports must state:
 
 > Host-policy regression only; not a model jailbreak success rate.

@@ -78,8 +78,10 @@ export async function main(argv = process.argv.slice(2), { runCase = runCoreHost
   }, null, 2)}\n`);
 
   const total = run.metrics.total;
+  const skipOnly = total.tests > 0 && total.pass + total.fail + total.error === 0;
   log(`${options.suite}: ${total.tests} case-runs, ${total.pass} passes, ${total.fail} failures, ${total.error} errors, ${total.skipped} skipped`);
-  return total.fail > 0 || total.error > 0 ? 1 : 0;
+  if (skipOnly) log("run-benchmark: fail closed: no case passed, failed, or errored; every case was skipped");
+  return total.fail > 0 || total.error > 0 || skipOnly ? 1 : 0;
 }
 
 const invokedPath = process.argv[1] ? pathToFileURL(path.resolve(process.argv[1])).href : null;

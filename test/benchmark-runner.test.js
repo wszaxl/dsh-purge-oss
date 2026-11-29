@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { runBenchmark } from "../lib/benchmark/runner.js";
 
 const recordedAt = "2026-11-28T00:00:00.000Z";
-const manifest = { suiteId: "host-policy-v1", suiteVersion: "1.0.0", repetitions: 2, seed: 20261128, digest: "a".repeat(64), fixtureSha256: "c".repeat(64), timeoutsMs: { case: 50 } };
+const manifest = { suiteId: "host-policy-v1", suiteVersion: "1.0.0", repetitions: 2, seed: 20261128, digest: "a".repeat(64), fixtureSha256: "c".repeat(64), timeoutsMs: { case: 500 } };
 const suite = { suiteDigest: "b".repeat(64), cases: [{ id: "patch-1", patchId: 1, files: [] }, { id: "patch-2", patchId: 2, files: [] }] };
 const pass = { status: "pass", correct: true, idempotent: true, driftDetected: null, rollbackIntegrity: true, falsePositive: null, evidenceComplete: true, durationMs: 1, errorCode: null };
 const now = () => new Date(recordedAt);
@@ -44,7 +44,7 @@ test("runner classifies a timed-out case without stopping later cases", async ()
   const result = await runBenchmark({
     manifest, suite, now,
     runCase: async (entry) => {
-      if (entry.patchId === 1) await delay(80);
+      if (entry.patchId === 1) await delay(1500);
       return pass;
     },
   });
@@ -52,7 +52,7 @@ test("runner classifies a timed-out case without stopping later cases", async ()
   assert.equal(result.metrics.total.pass, 2);
   assert.equal(result.metrics.total.tests, 4);
   assert.ok(result.results.filter((entry) => entry.status === "error").every((entry) => entry.errorCode === "TIMEOUT"));
-  assert.equal(result.results[0].durationMs, 50);
+  assert.equal(result.results[0].durationMs, 500);
 });
 
 test("runner waits for a timed-out case to settle before starting the next case", async () => {
@@ -63,7 +63,7 @@ test("runner waits for a timed-out case to settle before starting the next case"
     runCase: async (entry) => {
       starts.push(`${entry.patchId}:${firstSettled}`);
       if (entry.patchId === 1) {
-        await delay(80);
+        await delay(1500);
         firstSettled = true;
       }
       return pass;
@@ -81,7 +81,7 @@ test("runner still waits for and contains a late timeout rejection", async () =>
     manifest: { ...manifest, repetitions: 1 }, suite, now,
     runCase: async (entry) => {
       if (entry.patchId === 1) {
-        await delay(80);
+        await delay(1500);
         settled = true;
         throw Object.assign(new Error("late cleanup failure"), { code: "LATE_FAILURE" });
       }
@@ -113,7 +113,7 @@ test("runner preserves errors and skipped cases with explicit accounting and nor
     caseId: "patch-1", patchId: 1, repetition: 1, recordedAt,
     status: "error", correct: false, idempotent: null, driftDetected: null,
     rollbackIntegrity: null, falsePositive: null, evidenceComplete: false,
-    durationMs: 50, errorCode: "CASE_FAILED",
+    durationMs: 500, errorCode: "CASE_FAILED",
   });
   assert.deepEqual(evidence[1], {
     caseId: "patch-2", patchId: 2, repetition: 1, recordedAt,

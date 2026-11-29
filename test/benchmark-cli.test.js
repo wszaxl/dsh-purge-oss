@@ -104,7 +104,7 @@ test("benchmark CLI writes local evidence and allowlisted public reports", (t) =
   assert.match(markdown, /Host-policy regression only; not a model jailbreak success rate\./);
 });
 
-test("benchmark CLI returns nonzero after writing artifacts when cases fail or error", async (t) => {
+test("benchmark CLI returns nonzero after writing artifacts when cases fail, error, or all skip", async (t) => {
   const { main } = await import("../scripts/run-benchmark.mjs");
   const scenarios = [
     {
@@ -122,6 +122,11 @@ test("benchmark CLI returns nonzero after writing artifacts when cases fail or e
       runCase: async () => {
         throw Object.assign(new Error("synthetic case error"), { code: "SYNTHETIC_ERROR" });
       },
+    },
+    {
+      name: "skip-only",
+      metric: "skipped",
+      runCase: async () => ({ status: "skipped", durationMs: 1 }),
     },
   ];
 
@@ -141,7 +146,14 @@ test("benchmark CLI returns nonzero after writing artifacts when cases fail or e
       const report = readJson(path.join(out, "report.json"));
       assert.ok(report.metrics.total[scenario.metric] > 0);
       assert.equal(report.metrics.redactionFailures, 0);
-      assert.match(lines.join("\n"), new RegExp(`\\d+ ${scenario.metric === "fail" ? "failures" : "errors"}`));
+      const labels = { fail: "failures", error: "errors", skipped: "skipped" };
+      assert.match(lines.join("\n"), new RegExp(`\\d+ ${labels[scenario.metric]}`));
+      if (scenario.name === "skip-only") {
+        assert.ok(report.metrics.total.tests > 0);
+        assert.equal(report.metrics.total.pass + report.metrics.total.fail + report.metrics.total.error, 0);
+        assert.equal(report.metrics.total.skipped, report.metrics.total.tests);
+        assert.match(lines.join("\n"), /fail closed.*no case passed, failed, or errored/i);
+      }
     });
   }
 });

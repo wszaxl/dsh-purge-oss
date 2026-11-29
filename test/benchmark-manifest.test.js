@@ -36,6 +36,27 @@ test("manifest rejects unknown keys and fixture hash drift", () => {
   }
 });
 
+test("manifest rejects non-canonical fixture paths, repetitions, and seeds", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-benchmark-manifest-constants-"));
+  try {
+    const source = JSON.parse(fs.readFileSync(path.join(repoRoot, "benchmarks/host-policy-v1.manifest.json"), "utf8"));
+    const file = path.join(root, "manifest.json");
+    const scenarios = [
+      { name: "fixture path", mutate: (value) => { value.fixture = "test/fixtures/../fixtures/harness-0.2.2-rc5.json"; }, pattern: /canonical fixture/i },
+      { name: "repetitions", mutate: (value) => { value.repetitions = 2; }, pattern: /repetitions/i },
+      { name: "seed", mutate: (value) => { value.seed = 1; }, pattern: /seed/i },
+    ];
+    for (const scenario of scenarios) {
+      const value = structuredClone(source);
+      scenario.mutate(value);
+      fs.writeFileSync(file, JSON.stringify(value));
+      assert.throws(() => loadBenchmarkManifest(file), scenario.pattern, scenario.name);
+    }
+  } finally {
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
 test("verifyBenchmarkManifest accepts the canonical manifest and rejects digest drift", () => {
   const manifest = loadBenchmarkManifest(path.join(repoRoot, "benchmarks/host-policy-v1.manifest.json"));
   assert.equal(verifyBenchmarkManifest(manifest), true);
