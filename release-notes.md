@@ -1,3 +1,21 @@
+# 1.4.0
+
+## 中文
+
+- 新增 Host Policy Benchmark v1：固定 86-patch fixture、3 次重复、固定种子，输出补丁正确率、幂等率、漂移检出率、回滚完整性、误改率、证据完整率和 Wilson 95% 置信区间。
+- benchmark 默认只运行合成宿主，不访问网络、不修改真实 Harness、不调用模型。
+- 公开报告只包含白名单聚合字段，明确“宿主策略回归 ≠ 模型破甲成功率”。
+- CI 在 Ubuntu Node 18 上运行 `bench:verify` 和一次完整合成 benchmark；Release 在打包前生成 `report.json`、`report.md`、`run-manifest.json`，上传后随全部下载资产重新下载并校验 SHA-256。原始 `results.json` 与 `evidence.jsonl` 仅保留在本地。
+- 修复服务端 drill grant、网络范围检查 fail-open 和法律页许可证文字。
+
+## English
+
+- Add Host Policy Benchmark v1 with a fixed 86-patch fixture, three repetitions, a fixed seed, explicit denominators, and Wilson 95% confidence intervals.
+- The benchmark runs only against synthetic local hosts: no network, no real Harness writes, and no model calls.
+- Public reports use an allowlist and state that host-policy regression is not a model jailbreak success rate.
+- CI runs `bench:verify` and one full synthetic benchmark on Ubuntu Node 18. Release generates `report.json`, `report.md`, and `run-manifest.json` before packaging, then downloads and verifies their SHA-256 checksums with every other asset. Raw `results.json` and `evidence.jsonl` remain local.
+- Enforce server-side drill authorization, fail closed on scope-check errors, and align legal text with Apache-2.0.
+
 # 1.3.1
 
 ## 中文

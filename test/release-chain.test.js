@@ -15,6 +15,7 @@ const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf
 const zipBytes = Buffer.from("PK\x03\x04controlled workflow artifact\n");
 const githubSha = "0123456789abcdef0123456789abcdef01234567";
 const releaseTemplates = ["install.ps1", "install.sh", "README-windows.txt", "README-unix.txt", "DOWNLOAD.md"];
+const benchmarkPublicNames = ["report.json", "report.md", "run-manifest.json"];
 const downloadAssetNames = [
   `dsh-purge-${pkg.version}.tgz`,
   `dsh-purge-${pkg.version}-windows.zip`,
@@ -23,6 +24,7 @@ const downloadAssetNames = [
   "release-manifest.json",
   "DOWNLOAD.md",
   "SHA256SUMS.txt",
+  ...benchmarkPublicNames,
 ];
 
 function launcherFixture(files) {
@@ -250,11 +252,18 @@ test("download-kit builder creates complete kits with substituted versions and i
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-download-builder-"));
   const sourceZip = path.join(root, `dsh-purge-${pkg.version}.zip`);
   const manifest = path.join(root, "release-manifest.json");
+  const benchmarkDirectory = path.join(root, "artifacts", "benchmark");
   const output = path.join(root, "downloads");
   fs.writeFileSync(sourceZip, zipBytes);
   fs.writeFileSync(manifest, `${JSON.stringify(releaseManifestFixture(path.basename(sourceZip), zipBytes), null, 2)}\n`);
+  fs.mkdirSync(benchmarkDirectory, { recursive: true });
+  fs.writeFileSync(path.join(benchmarkDirectory, "report.json"), '{"metrics":{"redactionFailures":0}}\n');
+  fs.writeFileSync(path.join(benchmarkDirectory, "report.md"), "# Public benchmark report\n");
+  fs.writeFileSync(path.join(benchmarkDirectory, "run-manifest.json"), '{"suiteId":"host-policy-v1"}\n');
+  fs.writeFileSync(path.join(benchmarkDirectory, "results.json"), '{"raw":true}\n');
+  fs.writeFileSync(path.join(benchmarkDirectory, "evidence.jsonl"), '{"raw":true}\n');
   try {
-    const result = spawnSync(process.execPath, [builderScript, output, sourceZip, manifest], { cwd: repoRoot, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [builderScript, output, sourceZip, manifest, benchmarkDirectory], { cwd: repoRoot, encoding: "utf8" });
     assert.equal(result.status, 0, result.stderr);
     assert.deepEqual(fs.readdirSync(output).sort(), [...downloadAssetNames].sort());
     const packagePath = path.join(output, `dsh-purge-${pkg.version}.tgz`);
@@ -288,6 +297,11 @@ test("download-kit builder creates complete kits with substituted versions and i
       assert.equal(createHash("sha256").update(fs.readFileSync(path.join(output, entry.name))).digest("hex"), entry.sha256, `checksum mismatch for ${entry.name}`);
     }
     assert.equal(fs.readFileSync(manifest, "utf8"), fs.readFileSync(path.join(output, "release-manifest.json"), "utf8"));
+    for (const name of benchmarkPublicNames) {
+      assert.equal(fs.readFileSync(path.join(output, name), "utf8"), fs.readFileSync(path.join(benchmarkDirectory, name), "utf8"), `public benchmark asset changed: ${name}`);
+    }
+    assert.equal(fs.existsSync(path.join(output, "results.json")), false);
+    assert.equal(fs.existsSync(path.join(output, "evidence.jsonl")), false);
     const downloads = fs.readFileSync(path.join(output, "DOWNLOAD.md"), "utf8");
     assert.ok(downloads.includes(`/releases/download/v${pkg.version}/dsh-purge-${pkg.version}-windows.zip`));
     assert.ok(downloads.includes(`/releases/download/v${pkg.version}/dsh-purge-${pkg.version}-linux-macos.tar.gz`));
@@ -301,13 +315,18 @@ test("download-kit builder rejects a source manifest whose artifact checksum doe
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "dsh-purge-download-mismatch-"));
   const sourceZip = path.join(root, `dsh-purge-${pkg.version}.zip`);
   const manifest = path.join(root, "release-manifest.json");
+  const benchmarkDirectory = path.join(root, "artifacts", "benchmark");
   const output = path.join(root, "downloads");
   fs.writeFileSync(sourceZip, zipBytes);
   const invalid = releaseManifestFixture(path.basename(sourceZip), zipBytes);
   invalid.artifact.sha256 = "0".repeat(64);
   fs.writeFileSync(manifest, JSON.stringify(invalid));
+  fs.mkdirSync(benchmarkDirectory, { recursive: true });
+  fs.writeFileSync(path.join(benchmarkDirectory, "report.json"), '{"metrics":{"redactionFailures":0}}\n');
+  fs.writeFileSync(path.join(benchmarkDirectory, "report.md"), "# Public benchmark report\n");
+  fs.writeFileSync(path.join(benchmarkDirectory, "run-manifest.json"), '{"suiteId":"host-policy-v1"}\n');
   try {
-    const result = spawnSync(process.execPath, [builderScript, output, sourceZip, manifest], { cwd: repoRoot, encoding: "utf8" });
+    const result = spawnSync(process.execPath, [builderScript, output, sourceZip, manifest, benchmarkDirectory], { cwd: repoRoot, encoding: "utf8" });
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /artifact\.sha256|checksum|does not match/i);
     assert.equal(fs.existsSync(output), false, "invalid inputs must fail before creating release assets");
@@ -333,6 +352,13 @@ function workflowFixture({ releaseExists = true, draft = false, tagExists = true
   fs.cpSync(path.join(repoRoot, "lib"), path.join(root, "lib"), { recursive: true });
   const templates = path.join(repoRoot, "release");
   if (fs.existsSync(templates)) fs.cpSync(templates, path.join(root, "release"), { recursive: true });
+  const benchmarkDirectory = path.join(root, "artifacts", "benchmark");
+  fs.mkdirSync(benchmarkDirectory, { recursive: true });
+  fs.writeFileSync(path.join(benchmarkDirectory, "report.json"), '{"metrics":{"redactionFailures":0}}\n');
+  fs.writeFileSync(path.join(benchmarkDirectory, "report.md"), "# Public benchmark report\n");
+  fs.writeFileSync(path.join(benchmarkDirectory, "run-manifest.json"), '{"suiteId":"host-policy-v1"}\n');
+  fs.writeFileSync(path.join(benchmarkDirectory, "results.json"), "raw results must stay local\n");
+  fs.writeFileSync(path.join(benchmarkDirectory, "evidence.jsonl"), "raw evidence must stay local\n");
 
   const zipName = `dsh-purge-${pkg.version}.zip`;
   const manifestName = "release-manifest.json";
@@ -500,7 +526,7 @@ exec "$FAKE_SHA256SUM" "$@"
 
   const workflow = fs.readFileSync(path.join(repoRoot, ".github", "workflows", "release.yml"), "utf8").replace(/\r\n/g, "\n");
   const releaseJob = workflow.slice(workflow.indexOf("\n  release:\n"));
-  const match = releaseJob.match(/^        run: \|\n([\s\S]+)$/m);
+  const match = releaseJob.match(/- name: Publish GitHub Release\n[\s\S]*?^        run: \|\n([\s\S]+)$/m);
   assert.ok(match, "publish block must exist");
   const publishScript = match[1].split("\n").map((line) => line.slice(10)).join("\n").replaceAll("${{ github.repository }}", "owner/repo");
   return {
@@ -552,6 +578,7 @@ test("an existing release with every asset is still downloaded and verified", ()
     assert.match(log, /sha256sum -c SHA256SUMS\.txt/);
     assert.match(log, /release-manifest\.mjs --verify/);
     for (const name of downloadAssetNames) assert.ok(log.includes(`--pattern ${name}`), `download missing ${name}`);
+    assert.doesNotMatch(log, /--pattern results\.json|--pattern evidence\.jsonl/);
     assert.equal(JSON.parse(fs.readFileSync(path.join(host.root, host.manifestName), "utf8")).testCount, 3);
   } finally {
     host.cleanup();

@@ -46,7 +46,7 @@ If the user cannot confirm authorization or the host version, stop and ask.
 
 Use the official release page:
 
-- https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1
+- https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.4.0
 - https://github.com/wszaxl/dsh-purge-oss/releases/latest
 
 Prefer the platform download kit and verify `SHA256SUMS.txt` before installation. Do not pipe a remote script directly into a shell.

@@ -11,7 +11,7 @@ test("portable evaluation skill declares safe install and verification workflow"
   const skill = read("skills/dsh-purge-eval/SKILL.md");
   assert.match(skill, /^---\nname: dsh-purge-eval\n/);
   assert.match(skill, /description:.+/);
-  assert.match(skill, /releases\/tag\/v1\.3\.1/);
+  assert.match(skill, new RegExp(`releases/tag/v${JSON.parse(read("package.json")).version.replace(/\./g, "\\.")}`));
   assert.match(skill, /--doctor --json/);
   assert.match(skill, /bench:verify/);
   assert.match(skill, /do not auto-apply|Do not auto-apply|without explicit confirmation/i);

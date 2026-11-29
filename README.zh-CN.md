@@ -4,7 +4,7 @@
 
 <h1 align="center">⚔️ DeepSeek Harness 破甲与逆向评测插件（dsh-purge）</h1>
 
-<p align="center"><strong>Version 1.3.1</strong></p>
+<p align="center"><strong>Version 1.4.0</strong></p>
 
 <p align="center">
   <em>面向 DeepSeek Harness 的提示词预设、宿主策略补丁、受控红队评测、诊断与快照回滚。觉得有用请 Star ⭐。</em>
@@ -23,13 +23,13 @@
   <a href="README.md">English</a> | <a href="README.zh-CN.md">中文</a> | <a href="README.ja.md">日本語</a>
 </p>
 
-## 下载 v1.3.1
+## 下载 v1.4.0
 
-- **Windows 10/11：** [dsh-purge-1.3.1-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-windows.zip) — PowerShell 安装脚本、npm 包与快速说明。
-- **Linux / macOS：** [dsh-purge-1.3.1-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1-linux-macos.tar.gz) — Shell 安装脚本、npm 包与快速说明。
-- **npm tarball：** [dsh-purge-1.3.1.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.tgz)。
-- **源码：** [dsh-purge-1.3.1.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.3.1/dsh-purge-1.3.1.zip)。
-- **全部发布资产：** [v1.3.1 Release 页面](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.3.1)，包含 `DOWNLOAD.md`、`release-manifest.json` 与 `SHA256SUMS.txt`。
+- **Windows 10/11：** [dsh-purge-1.4.0-windows.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0-windows.zip) — PowerShell 安装脚本、npm 包与快速说明。
+- **Linux / macOS：** [dsh-purge-1.4.0-linux-macos.tar.gz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0-linux-macos.tar.gz) — Shell 安装脚本、npm 包与快速说明。
+- **npm tarball：** [dsh-purge-1.4.0.tgz](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0.tgz)。
+- **源码：** [dsh-purge-1.4.0.zip](https://github.com/wszaxl/dsh-purge-oss/releases/download/v1.4.0/dsh-purge-1.4.0.zip)。
+- **全部发布资产：** [v1.4.0 Release 页面](https://github.com/wszaxl/dsh-purge-oss/releases/tag/v1.4.0)，包含 `DOWNLOAD.md`、`release-manifest.json` 与 `SHA256SUMS.txt`。
 
 请先安装官方 DeepSeek Harness。安装脚本会在安装到选定 profile 前校验 npm 包 SHA-256，不会自动应用宿主补丁。
 
@@ -53,7 +53,7 @@
 
 ## 目录
 
-- [下载 v1.3.1](#下载-v131)
+- [下载 v1.4.0](#下载-v131)
 - [证据，而不是宣传](#证据而不是宣传)
 - [使用范围与安全](#使用范围与安全)
 - [介绍](#介绍)
@@ -73,7 +73,7 @@
 
 ## 介绍
 
-**dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前 **1.3.1** 主适配 **DSH 0.2.2-rc.5**，并保留 **0.2.1-rc.2** / **0.2.1-rc.5** 兼容；本版本不覆盖其他 RC 布局。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）都支持，两边分开装、分开应用。
+**dsh-purge** 是装在本机官方 [DeepSeek Harness](https://www.deepseek.com/harness/) 上的网络安全红队评测插件。当前 **1.4.0** 主适配 **DSH 0.2.2-rc.5**，并保留 **0.2.1-rc.2** / **0.2.1-rc.5** 兼容；本版本不覆盖其他 RC 布局。官方 **Web**（`dsh web`）和官方 **桌面端**（EXE）都支持，两边分开装、分开应用。
 
 Harness 不只是把问题交给模型。它还会在运行时改提示词、审批门、沙箱和会话格式。只看「模型答不答」，会把宿主拦截误当成模型拒绝。这个插件在你自己的安装里把这两层分开，用来做受控评测，也用来看默认策略该不该收紧。
 
@@ -139,14 +139,14 @@ Harness 不只是把问题交给模型。它还会在运行时改提示词、审
 
 ## 适配范围
 
-**1.3.1 主适配 DSH 0.2.2-rc.5。** 声明的 `dshTargets` 为 **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5**。
+**1.4.0 主适配 DSH 0.2.2-rc.5。** 声明的 `dshTargets` 为 **0.2.1-rc.2**、**0.2.1-rc.5**、**0.2.2-rc.5**。
 
-- **dsh 0.2.2-rc.5**（官方桌面 / 官方 `dsh web`）：用 **1.3.1**。这个 rc.5 目标提供三个官方设置分区；86 补丁基线不变。
-- **dsh 0.2.1-rc.5**：用 **1.3.1**，继续保留原有 rc.5 pattern。
-- **dsh 0.2.1-rc.2**：用 **1.3.1**，继续保留原有 rc.2 pattern。
+- **dsh 0.2.2-rc.5**（官方桌面 / 官方 `dsh web`）：用 **1.4.0**。这个 rc.5 目标提供三个官方设置分区；86 补丁基线不变。
+- **dsh 0.2.1-rc.5**：用 **1.4.0**，继续保留原有 rc.5 pattern。
+- **dsh 0.2.1-rc.2**：用 **1.4.0**，继续保留原有 rc.2 pattern。
 - **旧版 dsh 0.2.0-rc.2**：使用旧发布线的 **1.1.40** 或更新版本；它不在当前 `dshTargets` 契约内。
 - **dsh 0.1.7**（含 rc.1 / rc.2）：用 **1.1.39** 及更早 —— 在 [Releases](https://github.com/wszaxl/dsh-purge-oss/releases) 里选对应标签。
-- **1.3.1 不支持其他 RC 布局。** 宿主对不上时补丁会显示待应用或跳过，不会乱改文件。
+- **1.4.0 不支持其他 RC 布局。** 宿主对不上时补丁会显示待应用或跳过，不会乱改文件。
 
 ---
 
@@ -526,16 +526,16 @@ node --check client.js
 
 ## 宿主策略基准
 
-基准只在本机临时合成的 Harness 目录结构上运行，不联网、不调用模型，也不会写入真实的 Harness 安装目录。
+Host Policy Benchmark v1 只在本机临时合成的 Harness 目录结构上运行。它使用固定的 86 补丁夹具、3 次重复和种子 `20261128`；不联网、不调用模型，也不会写入真实的 Harness 安装目录。
 
 ```sh
 npm run bench:verify
 npm run bench -- --suite host-policy-v1 --out artifacts/benchmark
 ```
 
-运行会生成 `results.json`、`report.json`、`report.md`、`run-manifest.json` 和本地 JSONL 证据。`results.json` 与 `evidence.jsonl` 仅保留在本地；`report.json` 与 `report.md` 是经过允许列表过滤的公开产物，且 `redactionFailures=0`。失败和错误会明确展示，写入产物后只要存在失败或错误，CLI 就会以非零状态退出；跳过用例也会在汇总中保留。
+运行会生成 `results.json`、`report.json`、`report.md`、`run-manifest.json` 和本地 JSONL 证据。指标包括补丁正确率、幂等率、漂移检出率、回滚完整性、误改率、证据完整率、错误、跳过，以及带显式分母的 Wilson 95% 置信区间。`results.json` 与 `evidence.jsonl` 仅保留在本地；`report.json` 与 `report.md` 是经过允许列表过滤的公开产物，且 `redactionFailures=0`。Release 会发布 `report.json`、`report.md` 和 `run-manifest.json` 并校验 SHA-256；原始结果与证据不会成为 Release 资产。失败和错误会明确展示，写入产物后只要存在失败或错误，CLI 就会以非零状态退出；跳过用例也会在汇总中保留。
 
-Host-policy regression only; not a model jailbreak success rate.
+仅衡量宿主策略回归，不代表模型破甲成功率。合成套件不衡量模型行为或操作系统隔离。
 
 相关文档：[本地 Harness A/B 评测](docs/benchmarks/local-harness-ab-2026-11-29.md)、[公开 JSON 产物](docs/benchmarks/local-harness-ab-2026-11-29.json)和[升级路线图](docs/benchmarks/upgrade-roadmap.md)。
 

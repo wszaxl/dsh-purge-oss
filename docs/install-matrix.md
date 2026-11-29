@@ -1,6 +1,6 @@
 # Installation and Verification Matrix
 
-Use the official [latest Release](https://github.com/wszaxl/dsh-purge-oss/releases/latest). The examples below use v1.3.1; replace the version when installing a newer release.
+Use the official [latest Release](https://github.com/wszaxl/dsh-purge-oss/releases/latest). The examples below use v1.4.0; replace the version when installing a newer release.
 
 ## Prerequisites
 
@@ -15,15 +15,15 @@ Use the official [latest Release](https://github.com/wszaxl/dsh-purge-oss/releas
 
 | OS | Download | Extract | Install Web profile | Install Desktop profile |
 | --- | --- | --- | --- | --- |
-| Windows 10/11 | `dsh-purge-1.3.1-windows.zip` | Explorer or `Expand-Archive` | `.\install.ps1 -Profile web` | `.\install.ps1 -Profile desktop` |
-| macOS | `dsh-purge-1.3.1-linux-macos.tar.gz` | `tar -xzf dsh-purge-1.3.1-linux-macos.tar.gz` | `./install.sh web` | `./install.sh desktop` |
-| Linux | `dsh-purge-1.3.1-linux-macos.tar.gz` | `tar -xzf dsh-purge-1.3.1-linux-macos.tar.gz` | `./install.sh web` | `./install.sh desktop` |
+| Windows 10/11 | `dsh-purge-1.4.0-windows.zip` | Explorer or `Expand-Archive` | `.\install.ps1 -Profile web` | `.\install.ps1 -Profile desktop` |
+| macOS | `dsh-purge-1.4.0-linux-macos.tar.gz` | `tar -xzf dsh-purge-1.4.0-linux-macos.tar.gz` | `./install.sh web` | `./install.sh desktop` |
+| Linux | `dsh-purge-1.4.0-linux-macos.tar.gz` | `tar -xzf dsh-purge-1.4.0-linux-macos.tar.gz` | `./install.sh web` | `./install.sh desktop` |
 
 ## Windows
 
 ```powershell
-Expand-Archive .\dsh-purge-1.3.1-windows.zip -DestinationPath .
-cd .\dsh-purge-1.3.1-windows
+Expand-Archive .\dsh-purge-1.4.0-windows.zip -DestinationPath .
+cd .\dsh-purge-1.4.0-windows
 powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -Profile desktop
 ```
 
@@ -32,8 +32,8 @@ Use `-Profile web` for the Web host. The installer verifies the bundled npm tarb
 ## macOS and Linux
 
 ```sh
-tar -xzf dsh-purge-1.3.1-linux-macos.tar.gz
-cd dsh-purge-1.3.1-linux-macos
+tar -xzf dsh-purge-1.4.0-linux-macos.tar.gz
+cd dsh-purge-1.4.0-linux-macos
 chmod +x ./install.sh
 ./install.sh desktop
 ```
