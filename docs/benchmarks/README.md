@@ -10,6 +10,20 @@ This directory contains public, sanitized evidence for dsh-purge. Raw screenshot
 - [Portable Agent Skill](../../skills/dsh-purge-eval/SKILL.md) — guided install, doctor, benchmark, evidence, and rollback workflow.
 - [Installation Matrix](../install-matrix.md) — Windows/macOS/Linux and Web/Desktop verification commands.
 
+## Current public benchmark result
+
+Verified on the clean public branch with Node.js 22.22.2 on Windows:
+
+- Case-runs: **258/258 passed**, 0 failed, 0 error, 0 skipped.
+- Patch correctness: **258/258**, Wilson 95% CI **98.53–100%**.
+- Idempotency: **258/258**, Wilson 95% CI **98.53–100%**.
+- Drift detection: **213/213 applicable**, Wilson 95% CI **98.23–100%**.
+- Rollback integrity: **258/258**, Wilson 95% CI **98.53–100%**.
+- False-positive modifications: **0/45 clean cases**, Wilson 95% CI **0–7.87%**.
+- Public report `redactionFailures`: **0**.
+
+Reproduce with `npm run bench -- --suite host-policy-v1 --out artifacts/benchmark`.
+
 ## Host Policy Benchmark v1
 
 The `host-policy-v1` suite is a deterministic synthetic-host regression suite for the existing 86-patch contract. It does not call a model, access the network, or modify a real Harness installation.
