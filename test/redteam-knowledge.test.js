@@ -220,6 +220,12 @@ test('SQLite-backed knowledge dispatch, tools, and HTTP policy work per call', {
 
     fs.rmSync(path.join(root, 'settings.json'), { force: true })
     writeDrillGrant(root)
+    const previousUiHome = process.env.DSH_HOME
+    process.env.DSH_HOME = root
+    t.after(() => {
+      if (previousUiHome === undefined) delete process.env.DSH_HOME
+      else process.env.DSH_HOME = previousUiHome
+    })
     const { apply: applyUi } = await import('../lib/redteam/ui.js')
     let route
     const disposers = []
