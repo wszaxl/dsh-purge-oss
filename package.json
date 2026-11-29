@@ -25,6 +25,7 @@
     "docs",
     "presets",
     "scripts",
+    "skills",
     "client.js",
     "cordis.patch.yml",
     "screenshots.json",

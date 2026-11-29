@@ -33,6 +33,18 @@
 
 Install the official DeepSeek Harness first. The kit installers verify the bundled npm tarball before installing into the selected profile; they do not apply host patches automatically.
 
+## Evidence, not claims
+
+[**Host Policy Benchmark**](docs/benchmarks/README.md) · [**Local A/B report**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**Case library**](docs/cases/README.md) · [**Upgrade roadmap**](docs/benchmarks/upgrade-roadmap.md) · [**Install matrix**](docs/install-matrix.md)
+
+- **86 patch contracts** with apply, idempotency, drift, and rollback checks.
+- **258 synthetic case-runs** in `host-policy-v1`; no network, model calls, or real Harness writes.
+- **Real local A/B:** C4 injection success **3/3 applied vs 0/3 disabled**; benign tasks **9/9 in both conditions**.
+- Snapshot rollback, doctor evidence, and Release SHA-256 verification are part of the workflow.
+- Portable Agent entry point: [`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md).
+
+> Host-policy regression only; not a model jailbreak success rate.
+
 ## Scope and safety
 
 This project is for authorized evaluation of the official DeepSeek Harness installed on your own machine. The open-source build restricts attack tasks to loopback and RFC1918 local lab addresses; public targets, mixed public DNS answers, and game cheats are out of scope. No preloaded skill library is bundled. Official user Skill management is available, and local knowledge/POC tools stay off until explicit opt-in.
@@ -42,6 +54,7 @@ The project is licensed under Apache-2.0. Keep the copyright and [NOTICE](./NOTI
 ## Contents
 
 - [Download v1.3.1](#download-v131)
+- [Evidence, not claims](#evidence-not-claims)
 - [Scope and safety](#scope-and-safety)
 - [What this is](#what-this-is)
 - [License](#license)

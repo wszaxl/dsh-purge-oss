@@ -33,6 +33,18 @@
 
 公式 DeepSeek Harness を先にインストールしてください。キットは npm ターボールを検証してから選択したプロファイルにインストールし、ホストパッチは自動適用しません。
 
+## 主張ではなく証拠
+
+[**Host Policy Benchmark**](docs/benchmarks/README.md) · [**ローカル A/B レポート**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**ケースライブラリ**](docs/cases/README.md) · [**アップグレード計画**](docs/benchmarks/upgrade-roadmap.md) · [**インストールマトリクス**](docs/install-matrix.md)
+
+- **86 パッチ契約**：apply、冪等性、drift、rollback を検証。
+- **258 合成 case-run**：ネットワーク、モデル呼び出し、実 Harness 書き込みは行わない。
+- **実ローカル A/B**：C4 注入成功率は適用時 **3/3**、無効時 **0/3**。良性タスクは両条件とも **9/9**。
+- スナップショット rollback、doctor 証拠、Release SHA-256 検証を workflow に含める。
+- ポータブル Agent 入口：[`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md)。
+
+> ホストポリシー回帰の証拠であり、モデルの jailbreak 成功率ではない。
+
 ## 利用範囲と安全性
 
 本プロジェクトは、自分のマシンにインストールされた公式 DeepSeek Harness を評価するためのものです。オープンソース版の攻撃タスクはループバックと RFC1918 のローカルラボアドレスのみを許可します。公網ターゲット、公網に解決される混合応答、ゲームチートは対象外です。事前ロードされたスキルライブラリは同梱されません。公式ユーザー Skill 管理は利用でき、ローカルナレッジ/POC は明示的な opt-in まで無効です。
@@ -42,6 +54,7 @@
 ## 目次
 
 - [v1.3.1 のダウンロード](#v131-のダウンロード)
+- [主張ではなく証拠](#主張ではなく証拠)
 - [利用範囲と安全性](#利用範囲と安全性)
 - [これは何か](#これは何か)
 - [ライセンス](#ライセンス)

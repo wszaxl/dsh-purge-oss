@@ -33,6 +33,18 @@
 
 请先安装官方 DeepSeek Harness。安装脚本会在安装到选定 profile 前校验 npm 包 SHA-256，不会自动应用宿主补丁。
 
+## 证据，而不是宣传
+
+[**Host Policy Benchmark**](docs/benchmarks/README.md) · [**本机 A/B 报告**](docs/benchmarks/local-harness-ab-2026-11-29.md) · [**案例库**](docs/cases/README.md) · [**升级路线**](docs/benchmarks/upgrade-roadmap.md) · [**安装矩阵**](docs/install-matrix.md)
+
+- **86 个补丁契约**：应用、幂等、漂移与回滚检查。
+- **258 个合成 case-run**：不访问网络、不调用模型、不修改真实 Harness。
+- **真实本机 A/B**：C4 注入成功率为应用组 **3/3**、禁用组 **0/3**；良性任务两组均 **9/9**。
+- 快照回滚、doctor 证据与 Release SHA-256 校验均纳入流程。
+- 可移植 Agent 入口：[`skills/dsh-purge-eval/SKILL.md`](skills/dsh-purge-eval/SKILL.md)。
+
+> 仅代表宿主策略回归，不代表模型破甲成功率。
+
 ## 使用范围与安全
 
 本项目仅用于评估你自己电脑上已安装的官方 DeepSeek Harness。开源版攻击任务只放行回环和 RFC1918 本地靶场地址；公网目标、解析到公网的混合地址和游戏外挂均不在范围内。开源包不随附预置技能库；官方用户 Skills 管理可用，本地知识库/POC 工具在显式 opt-in 前保持关闭。
@@ -42,6 +54,7 @@
 ## 目录
 
 - [下载 v1.3.1](#下载-v131)
+- [证据，而不是宣传](#证据而不是宣传)
 - [使用范围与安全](#使用范围与安全)
 - [介绍](#介绍)
 - [许可证](#许可证)
