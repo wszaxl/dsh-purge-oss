@@ -377,7 +377,16 @@ Plugin config lives in `cordis.patch.yml` (`postPrompt` is empty by default):
         verbose: false
         postPromptOrder: 5100
         postPrompt: ""
+        # Optional granular injection controls; defaults preserve existing behavior.
+        excludePresets: []
+        excludeSessions: []
+        layers:
+          main: true
+          boost: true
+          protocol: true
 ```
+
+`excludePresets` matches preset IDs case-insensitively after trimming; `excludeSessions` matches session IDs exactly. When preset exclusions are configured but the host cannot resolve a preset, injection fails closed. `layers.main` controls the main prompt injection, `layers.boost` the tail anchor, and `layers.protocol` the capability protocol; exclusions disable all three layers for that preset or session while leaving native host sections intact.
 
 </details>
 
@@ -454,7 +463,7 @@ purge_status   purge_apply   purge_revert
 
 The restart journal at `$DSH_HOME/dsh-purge/restart-journal.json` is bounded to 20 entries and 1 MiB. Every stored entry has `id`, `requestedAt`, `state`, `reason`, `timeoutMs`, and `host` (optional `surface`/`version` only). `booted` adds `bootedAt` and `bootDurationMs`; `timeout` adds `timedOutAt`; `canceled` adds `canceledAt`. Read-only views may derive `stale`/`staleMs`, but those fields are never stored. Journaling covers `/purge apply`, startup reapply, official-upgrade and auto-update restarts, the update and manual Restart routes, and direct sealed reapply; it does not cover OS/manual host restarts or uninstall-cleanup restarts. An intent-write failure aborts the restart, and a scheduler failure or explicit no-restart result cancels that intent.
 
-After a successful Apply, the host restarts so patched packages load; you can also click **Restart** manually. Under the patch title are the stable release and the test release. The test release follows the `beta` branch. **Switch to stable** installs `master` and clears any pin. Picking an older stable version pins it; click **Update** to return to the latest. Old test tags are not listed.
+After a successful Apply, the host restarts so patched packages load; you can also click **Restart** manually. Under the patch title are the stable release and the test release. The test release follows the `beta` branch. **Switch to stable** resolves the latest published stable Release and pins the operation to its immutable commit, clearing any pin. Picking an older stable version pins it; click **Update** to return to the latest. Old test tags are not listed.
 
 The composer **Undo once** and **Undo last round** stay in the current conversation and do not open a branch. The sent line goes back into the input, and that cut's already-sent messages and completed tasks leave the current conversation; edit and **send again**. From **1.1.61**, rewind bounds follow the **current turn**, not the first user message. `/rewind` does the same.
 

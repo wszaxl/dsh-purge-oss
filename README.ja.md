@@ -377,7 +377,16 @@ dsh-purge --uninstall
         verbose: false
         postPromptOrder: 5100
         postPrompt: ""
+        # 任意の注入粒度制御。既定値は従来の動作を維持します。
+        excludePresets: []
+        excludeSessions: []
+        layers:
+          main: true
+          boost: true
+          protocol: true
 ```
+
+`excludePresets` は前後空白を除いたプリセット ID を大文字小文字を無視して完全一致で判定します。`excludeSessions` はセッション ID を完全一致で判定します。プリセット除外を設定したのにホストが現在のプリセットを解決できない場合、注入は fail closed で停止します。`layers.main` は主注入本文、`layers.boost` は末尾アンカー、`layers.protocol` は能力プロトコル段を制御します。除外に一致したプリセットまたはセッションは 3 層すべてを閉じますが、ホスト本来の段落は保持します。
 
 </details>
 
@@ -454,7 +463,7 @@ purge_status   purge_apply   purge_revert
 
 再起動ジャーナル `$DSH_HOME/dsh-purge/restart-journal.json` は最大 20 件、1 MiB です。各エントリには `id`、`requestedAt`、`state`、`reason`、`timeoutMs`、`host`（任意の `surface`/`version` のみ）を保存します。`booted` は `bootedAt`、`bootDurationMs`、`timeout` は `timedOutAt`、`canceled` は `canceledAt` を追加します。読み取り専用ビューでは `stale`/`staleMs` を派生できますが、これらは保存されません。対象は `/purge apply`、起動時の再適用、公式アップグレードと自動更新の再起動、更新および手動 Restart ルート、直接の密封 reapply です。OS/手動のホスト再起動やアンインストール後の再起動は対象外です。意図の書き込み失敗時は再起動を中止し、スケジューラ失敗または明示的な再起動なし結果時はその意図を canceled にします。
 
-Apply が成功すると、パッチ済みパッケージを読み込むためホストが再起動します。手動で **Restart** をクリックすることもできます。パッチタイトルの下に安定版とテスト版があります。テスト版は `beta` ブランチに追従します。**Switch to stable** は `master` をインストールしてピンを解除します。古い安定版を選ぶとそれがピン留めされます。最新に戻すには **Update** をクリック。古いテストタグは一覧されません。
+Apply が成功すると、パッチ済みパッケージを読み込むためホストが再起動します。手動で **Restart** をクリックすることもできます。パッチタイトルの下に安定版とテスト版があります。テスト版は `beta` ブランチに追従します。**Switch to stable** は最新の公開安定版 Release を解決し、その不変コミットにこの操作を固定してピンを解除します。古い安定版を選ぶとそれがピン留めされます。最新に戻すには **Update** をクリック。古いテストタグは一覧されません。
 
 コンポーザの **Undo once** と **Undo last round** は現在の会話内に留まり、ブランチを開きません。送信した行が入力に戻り、そのカットですでに送信されたメッセージと完了したタスクは現在の会話から外れます。編集して **再送信** します。**1.1.61** から、rewind の範囲は最初のユーザーメッセージではなく **現在のターン** に従います。`/rewind` も同じ動作です。
 

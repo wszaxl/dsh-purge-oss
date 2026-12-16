@@ -236,6 +236,10 @@ for (const file of readmes) {
   for (const pattern of behaviorGuidance[file]) {
     matches(text, pattern, `${file} must document current snapshot and ambiguous drift behavior`);
   }
+  matches(text, /excludePresets/, `${file} must document preset exclusions`);
+  matches(text, /excludeSessions/, `${file} must document session exclusions`);
+  matches(text, /layers\.main/, `${file} must document injection layers`);
+  matches(text, /latest published stable Release|最新已发布的正式 Release|最新の公開安定版 Release/, `${file} must document release-pinned stable updates`);
   for (const pattern of settingsGuidance[file]) {
     matches(text, pattern, `${file} must document settings, prompt activation, Skills reuse, and default-off controlled knowledge`);
   }

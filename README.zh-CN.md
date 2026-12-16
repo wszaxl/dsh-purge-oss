@@ -379,7 +379,16 @@ dsh-purge --uninstall
         verbose: false
         postPromptOrder: 5100
         postPrompt: ""
+        # 可选注入粒度控制；默认值保持原行为不变。
+        excludePresets: []
+        excludeSessions: []
+        layers:
+          main: true
+          boost: true
+          protocol: true
 ```
+
+`excludePresets` 按预设 ID 去空格、忽略大小写精确匹配；`excludeSessions` 按会话 ID 精确匹配。配置了预设排除但宿主无法解析当前预设时，注入按 fail closed 暂停。`layers.main` 控制主注入正文，`layers.boost` 控制尾部锚点，`layers.protocol` 控制能力协议段；命中的预设或会话会关闭三层，但保留宿主原生段落。
 
 </details>
 
@@ -460,7 +469,7 @@ purge_status   purge_apply   purge_revert
 
 重启日志位于 `$DSH_HOME/dsh-purge/restart-journal.json`，最多 20 条、1 MiB。每条实际存储 `id`、`requestedAt`、`state`、`reason`、`timeoutMs` 和 `host`（仅可选 `surface`/`version`）；`booted` 另存 `bootedAt`、`bootDurationMs`，`timeout` 另存 `timedOutAt`，`canceled` 另存 `canceledAt`。只读视图可派生 `stale`/`staleMs`，但不会写回这两个字段。日志覆盖 `/purge apply`、启动自愈、官方升级与自动更新重启、更新与手动 Restart 路由，以及直接密封 reapply；不覆盖操作系统/手动宿主重启或卸载清理重启。意图写入失败会中止重启，调度失败或明确返回不重启时会将该意图标记为 canceled。
 
-设置页「应用」成功后会自动重启，以加载已改的包文件；也可手动点「重启」。补丁标题下有正式版和测试版。测试版跟 `beta` 分支。点「切换到正式版」会装回 master，并清掉钉选。正式版里选旧版本会固定在该版本，要回到最新再点「更新」。旧的测试标签不再列出。
+设置页「应用」成功后会自动重启，以加载已改的包文件；也可手动点「重启」。补丁标题下有正式版和测试版。测试版跟 `beta` 分支。点「切换到正式版」会解析最新已发布的正式 Release，并把本次操作钉到其不可变提交，同时清掉旧钉选。正式版里选旧版本会固定在该版本，要回到最新再点「更新」。旧的测试标签不再列出。
 
 输入框旁的「回退一次」和「回退上一轮」都留在当前这条对话里，不另开分支。已发送的那句会回到输入框，这一轮已经发出的内容和已完成的任务会从当前对话撤掉，改字后**重新发送**即可。从 **1.1.61** 起，多轮对话后回退按**当前这一轮**定位，不会又退到第一条用户消息。聊天里 `/rewind` 同样可用。
 
