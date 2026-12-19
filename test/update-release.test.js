@@ -11,6 +11,7 @@ test("selectLatestPublishedRelease skips drafts and prereleases and picks the ne
     { tag_name: "v1.3.0", draft: false, prerelease: false, published_at: "2026-11-28T13:51:04Z" },
     { tag_name: "v1.4.0-rc.1", draft: false, prerelease: true, published_at: "2026-12-02T00:00:00Z" },
     { tag_name: "v9.9.9", draft: true, prerelease: false, published_at: "2026-12-03T00:00:00Z" },
+    { tag_name: "nightly", draft: false, prerelease: false, published_at: "2026-12-04T00:00:00Z" },
     { tag_name: "v1.3.1", draft: false, prerelease: false, published_at: "2026-11-29T03:08:25Z" },
   ];
   assert.equal(selectLatestPublishedRelease(rows)?.tag_name, "v1.3.1");
