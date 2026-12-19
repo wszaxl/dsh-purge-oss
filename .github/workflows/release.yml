@@ -49,6 +49,7 @@ jobs:
           node --check lib/index.js
           node --check lib/core.js
           node --check lib/loopback.js
+          node --check lib/injection-policy.js
           node --check lib/reapply.js
           node --check lib/diagnostics.js
           node --check lib/drift-monitor.js
@@ -89,6 +90,7 @@ jobs:
           node --check lib/settings.js
           node --check lib/prompt-presets.js
           node --check lib/loopback.js
+          node --check lib/injection-policy.js
           node --check lib/redteam/settings.js
           node --check lib/redteam/store-core.js
           node --check lib/redteam/tools.js
@@ -108,7 +110,7 @@ jobs:
           printf '%s\n' '{"name":"dsh-purge-import-host","private":true}' > "$import_home/package.json"
           printf '%s\n' '{"name":"@deepseek-ai/dsh-tools","type":"module","exports":"./index.js"}' > "$import_home/node_modules/@deepseek-ai/dsh-tools/package.json"
           printf '%s\n' 'export function defineTool(spec) { return spec; }' > "$import_home/node_modules/@deepseek-ai/dsh-tools/index.js"
-          DSH_HOME="$import_home" node --input-type=module -e "import './lib/loopback.js'; import './lib/settings.js'; import './lib/prompt-presets.js'; import './lib/redteam/settings.js'; import './lib/redteam/store-core.js'; import './lib/redteam/tools.js'; import './lib/redteam/ui.js';"
+          DSH_HOME="$import_home" node --input-type=module -e "import './lib/loopback.js'; import './lib/injection-policy.js'; import './lib/settings.js'; import './lib/prompt-presets.js'; import './lib/redteam/settings.js'; import './lib/redteam/store-core.js'; import './lib/redteam/tools.js'; import './lib/redteam/ui.js';"
 
       - name: Require SQLite runtime
         shell: bash
